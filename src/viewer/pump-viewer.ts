@@ -181,11 +181,10 @@ export class PumpViewer {
 
     const equipmentRoot = new THREE.Group();
     equipmentRoot.name = "Three pump trains";
-    for (let index = 0; index < 3; index++) {
-      const x = 2.15;
+    for (let index = 0; index < 4; index++) {
+      const x = 1.5;
       const train = new THREE.Group();
-      train.position.set(x, 0, 5.0 - index * 5.0);
-      train.scale.setScalar(0.55);
+      train.position.set(x, 0, 14.25 - index * 9.5);
       equipmentRoot.add(train);
 
       this.box(train, [3.35, 0.24, 8.0], [0, 0.25, 0], darkSteel);
@@ -210,13 +209,18 @@ export class PumpViewer {
       this.cylinder(train, 0.22, 0.22, 0.58, [0, 1.62, 1.87], steel, "z");
       const couplingGuard = this.box(train, [1.05, 0.85, 0.82], [0, 2.05, 2.45], brass);
       this.box(train, [0.13, 0.16, 0.72], [0, 2.48, 2.45], steel);
-      const motor = this.cylinder(train, 0.68, 0.68, 1.9, [0, 1.72, 3.55], motorBlue, "z", 40);
-      this.cylinder(train, 0.73, 0.73, 0.16, [0, 1.72, 2.7], darkSteel, "z");
-      this.cylinder(train, 0.73, 0.73, 0.16, [0, 1.72, 4.48], darkSteel, "z");
+      const motor = new THREE.Group();
+      motor.position.set(0, 1.2, 3.55);
+      train.add(motor);
+      this.motorAnchors.push(motor);
+      const fallbackMotor = this.cylinder(motor, 0.68, 0.68, 1.9, [0, 0.52, 0], motorBlue, "z", 40);
+      fallbackMotor.name = "fallback-motor-body";
+      this.cylinder(motor, 0.73, 0.73, 0.16, [0, 0.52, -0.85], darkSteel, "z");
+      this.cylinder(motor, 0.73, 0.73, 0.16, [0, 0.52, 0.85], darkSteel, "z");
       for (let fin = -3; fin <= 3; fin++) {
-        this.box(train, [1.25, 0.035, 0.045], [0, 2.34, 3.55 + fin * 0.2], steel, false);
+        this.box(motor, [1.25, 0.035, 0.045], [0, 1.14, fin * 0.2], steel, false);
       }
-      this.box(train, [0.32, 0.18, 0.32], [0, 2.62, 4.5], darkSteel);
+      this.box(motor, [0.32, 0.18, 0.32], [0, 1.42, 0.95], darkSteel);
       // Bearing, seal and coupling details remain visible as representative components.
       this.cylinder(train, 0.48, 0.48, 0.48, [0, 1.62, 1.12], casing, "z");
       this.cylinder(train, 0.36, 0.36, 0.22, [0, 1.62, 1.67], brass, "z");
@@ -284,14 +288,7 @@ export class PumpViewer {
       }
     }
 
-    // Common headers tie the three train branches into a coherent station arrangement.
-    this.pipe(equipmentRoot, [
-      new THREE.Vector3(-6.05, 0.82, -5.0),
-      new THREE.Vector3(-4.5, 0.82, -5.0),
-      new THREE.Vector3(0, 0.82, -5.0),
-      new THREE.Vector3(4.5, 0.82, -5.0),
-      new THREE.Vector3(6.05, 0.82, -5.0)
-    ], 0.2, pipeMat);
+    // Station headers are part of the building environment and run along the four-train row.
 
     this.scene.add(equipmentRoot);
   }
@@ -408,20 +405,17 @@ export class PumpViewer {
       const motorAsset = await loader.loadAsync("https://cdn.mint.gg/owned-artifacts/3ce45967c01bfeb56b8a2ba29edc9f17bbe6df62f0026a142a6bfe3cb500f574");
       this.motorAnchors.forEach((anchor, index) => {
         const model = motorAsset.scene.clone(true);
-        model.scale.setScalar(1);
-        model.rotation.y = 0;
-        model.position.set(0, -0.52, -0.92);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.set(-center.x, -bounds.min.y, -center.z);
         model.traverse(object => {
           if (object instanceof THREE.Mesh) {
             object.castShadow = true;
             object.receiveShadow = true;
           }
         });
+        anchor.children.forEach(child => { if (child.name === "fallback-motor-body" || child.name === "") child.visible = false; });
         anchor.add(model);
-        if (index === 0) {
-          const component = this.componentGroups.get("motor");
-          if (component && component !== anchor) component.add(model);
-        }
       });
     } catch (error) {
       console.warn("External motor model unavailable; keeping representative driver geometry.", error);
@@ -495,7 +489,7 @@ export class PumpViewer {
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
       next.z = THREE.MathUtils.clamp(next.z, this.hallBounds.minZ, this.hallBounds.maxZ);
       // Maintain the left-side access aisle; do not allow walking through the pump plinths.
-      const insideEquipment = next.x > 0.25 && next.x < 4.15 && Math.abs(next.z) < 7.7;
+      const insideEquipment = next.x > -0.4 && next.x < 4.5 && [14.25, 4.75, -4.75, -14.25].some(z => Math.abs(next.z - z) < 4.35);
       if (!insideEquipment) this.camera.position.set(next.x, 1.68, next.z);
       this.walkPhase += delta * 8.5;
     }
