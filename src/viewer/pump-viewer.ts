@@ -226,11 +226,12 @@ export class PumpViewer {
     const concrete = this.standard("#8b8d89", 0.05, 0.9);
 
     const equipmentRoot = new THREE.Group();
-    equipmentRoot.name = "Three pump trains";
+    equipmentRoot.name = "Four identical BB5 pump trains";
     for (let index = 0; index < 4; index++) {
       const x = 1.5;
       const train = new THREE.Group();
       train.position.set(x, 0, 14.25 - index * 9.5);
+      train.scale.setScalar(0.78);
       equipmentRoot.add(train);
 
       this.box(train, [3.35, 0.24, 8.0], [0, 0.25, 0], darkSteel);
@@ -244,8 +245,8 @@ export class PumpViewer {
 
       // BB5 barrel and driver are shown as one aligned, representative train.
       const barrel = this.cylinder(train, 0.83, 0.83, 3.55, [0, 1.62, -0.95], casing, "z", 48);
-      const suction = this.cylinder(train, 0.28, 0.28, 1.25, [-0.92, 1.5, -2.25], steel, "x");
-      const discharge = this.cylinder(train, 0.28, 0.28, 1.25, [0.92, 1.76, 0.35], steel, "x");
+      const suction = this.cylinder(train, 0.20, 0.20, 1.05, [-0.92, 1.62, -2.25], steel, "x");
+      const discharge = this.cylinder(train, 0.20, 0.20, 1.05, [0.92, 1.62, 0.35], steel, "x");
       if (index === 0) {
         this.registerComponent("suction-nozzle", suction);
         this.registerComponent("discharge-nozzle", discharge);
@@ -253,10 +254,10 @@ export class PumpViewer {
       this.cylinder(train, 0.52, 0.52, 0.52, [0, 1.62, 0.95], darkSteel, "z");
       this.cylinder(train, 0.39, 0.39, 0.42, [0, 1.62, 1.38], brass, "z");
       this.cylinder(train, 0.22, 0.22, 0.58, [0, 1.62, 1.87], steel, "z");
-      const couplingGuard = this.box(train, [1.05, 0.85, 0.82], [0, 2.05, 2.45], brass);
-      this.box(train, [0.13, 0.16, 0.72], [0, 2.48, 2.45], steel);
+      const couplingGuard = this.box(train, [0.82, 0.62, 0.72], [0, 1.62, 2.48], brass);
+      this.box(train, [0.10, 0.12, 0.62], [0, 1.94, 2.48], steel);
       const motor = new THREE.Group();
-      motor.position.set(0, 0.69, 3.55);
+      motor.position.set(0, 1.10, 3.55);
       train.add(motor);
       this.motorAnchors.push(motor);
       const fallbackMotor = this.cylinder(motor, 0.68, 0.68, 1.9, [0, 0.52, 0], motorBlue, "z", 40);
@@ -273,13 +274,13 @@ export class PumpViewer {
       this.cylinder(train, 0.18, 0.18, 0.2, [0, 1.62, 2.0], steel, "z");
       // Suction/discharge elbows and headers physically meet the train nozzles.
       this.pipe(train, [
-        new THREE.Vector3(-0.92, 1.5, -2.25),
-        new THREE.Vector3(-1.55, 1.5, -2.25),
+        new THREE.Vector3(-0.92, 1.62, -2.25),
+        new THREE.Vector3(-1.55, 1.62, -2.25),
         new THREE.Vector3(-1.55, 1.0, -3.0),
         new THREE.Vector3(-1.55, 0.82, -5.0)
       ], 0.23, pipeMat);
       this.pipe(train, [
-        new THREE.Vector3(0.92, 1.76, 0.35),
+        new THREE.Vector3(0.92, 1.62, 0.35),
         new THREE.Vector3(1.55, 1.76, 0.35),
         new THREE.Vector3(1.55, 2.5, -0.1),
         new THREE.Vector3(1.55, 2.5, -2.0)
@@ -321,10 +322,9 @@ export class PumpViewer {
 
       // Anchor and support plates; no dimensions or OEM tolerances are implied.
       this.box(train, [1.35, 0.12, 0.5], [0, 0.45, -1.0], steel);
-      this.box(train, [1.25, 0.42, 2.15], [0, 0.70, -0.95], darkSteel);
+      this.box(train, [1.25, 0.72, 2.15], [0, 0.78, -0.95], darkSteel);
       this.box(train, [1.15, 0.12, 0.5], [0, 0.45, 3.55], steel);
-      this.box(train, [1.0, 0.18, 1.65], [0, 0.60, 3.55], darkSteel);
-      this.box(train, [1.15, 0.12, 0.5], [0, 0.45, 3.55], steel);
+      this.box(train, [1.0, 0.80, 1.65], [0, 0.75, 3.55], darkSteel);
       if (index === 0) {
         this.registerComponent("barrel", barrel);
         this.registerComponent("bearing-housing", this.cylinder(train, 0.48, 0.48, 0.5, [0, 1.62, 1.12], casing, "z"));
