@@ -27,6 +27,7 @@ export type MaintenanceState =
   | "OPERATING"
   | "STOPPED"
   | "ELECTRICALLY_ISOLATED"
+  | "PROCESS_ISOLATED"
   | "DEPRESSURISED"
   | "DRAINED"
   | "ZERO_ENERGY_VERIFIED"
@@ -38,6 +39,7 @@ export type MaintenanceState =
 export type MaintenanceAction =
   | "STOP_PUMP"
   | "ISOLATE_ELECTRICAL"
+  | "ISOLATE_PROCESS"
   | "DEPRESSURISE"
   | "DRAIN"
   | "VERIFY_ZERO_ENERGY"
