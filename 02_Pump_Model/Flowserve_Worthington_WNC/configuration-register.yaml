@@ -1,7 +1,11 @@
 equipment_family: Flowserve Worthington WNC
 pump_type: API 610 BB5 multistage diffuser barrel pump
 configuration_id: WNC-REP-001
-configuration_status: representative_family_model_only
+configuration_status: representative_training_configuration
+supported_levels:
+  - Training
+  - Technician
+expert_level_status: blocked_pending_unit_specific_oem_data
 unit_tag: null
 source_document:
   title: Worthington WNC User Instructions
@@ -10,8 +14,9 @@ source_document:
   url: "https://flowserve.co/uploads/20240124/b3615456dc73ecf6d8caf0dc5fb98ba9.pdf?t.download=true"
 evidence_policy:
   confirmed_family_facts: OEM-CONFIRMED
+  representative_model_choices: SIMULATOR-ASSUMPTION
   unit_specific_values: UNKNOWN
-  simulator_defaults: SIMULATOR-ASSUMPTION
+  scenario_only_values: SIMULATOR_ONLY
 configuration:
   stage_count: null
   first_stage_type: UNKNOWN
@@ -29,11 +34,19 @@ configuration:
   design_temperature: null
   operating_limits: UNKNOWN
 geometry:
+  training_model_fidelity: representative_family_level
   contract_cross_section: NOT_RECEIVED
   general_arrangement: NOT_RECEIVED
   rotor_assembly: NOT_RECEIVED
   cad_model: NOT_RECEIVED
-hold_points:
+training_technician_scope:
+  major_component_recognition: true
+  simplified_visual_inspection: true
+  limited_diagnostic_scenarios: true
+  selected_basic_maintenance_tasks: true
+  workshop_overhaul_execution: false
+  unit_specific_dimensional_acceptance: false
+expert_hold_points:
   - Obtain unit-specific cross-section drawing and GA.
   - Obtain pump data sheet and BOM.
   - Confirm bearing and seal configurations.
