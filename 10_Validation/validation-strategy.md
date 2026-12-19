@@ -13,6 +13,7 @@ The 0.2.1 implementation adds a second case for coupling misalignment and a case
 - Case catalog IDs and internal references.
 - Required diagnostic evidence before hypothesis selection.
 - Case-specific hypothesis and corrective-action IDs.
+- Diagnostic rationales are withheld until the user submits a choice, preventing the interface from revealing the expected answer before assessment.
 - Browser case selection and reset of the maintenance session.
 - Complete isolation, diagnostic evidence, root-cause selection and corrective-action decision for both cases.
 - Zero uncaught browser page errors during both end-to-end paths.
