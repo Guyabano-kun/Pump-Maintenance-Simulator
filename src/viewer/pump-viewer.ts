@@ -111,7 +111,6 @@ export class PumpViewer {
     const steel = this.standard("#66737a", 0.72, 0.42);
     const glass = new THREE.MeshStandardMaterial({ color: "#b9d9e5", metalness: 0.12, roughness: 0.18, transparent: true, opacity: 0.42 });
     const green = this.standard("#145d3c", 0.58, 0.32);
-    const cable = this.standard("#252d31", 0.18, 0.68);
     this.box(this.scene, [14, 0.22, 20], [0, -0.11, 0], floor, false);
     // Side walls with large daylight windows on the left and service panels on the right.
     this.box(this.scene, [0.22, 5.8, 20], [-7, 2.9, 0], wall, false);
@@ -225,6 +224,15 @@ export class PumpViewer {
         new THREE.Vector3(1.55, 2.5, -0.1),
         new THREE.Vector3(1.55, 2.5, -2.0)
       ], 0.23, pipeMat);
+      this.pipe(train, [
+        new THREE.Vector3(-1.55, 0.82, -5.0),
+        new THREE.Vector3(-1.55, 2.1, -5.0),
+        new THREE.Vector3(-1.55, 6.64, -5.0)
+      ], 0.18, this.standard("#145d3c", 0.58, 0.32));
+      this.pipe(train, [
+        new THREE.Vector3(1.55, 2.5, -2.0),
+        new THREE.Vector3(1.55, 4.5, -2.0)
+      ], 0.18, this.standard("#145d3c", 0.58, 0.32));
       // Valve bodies, handwheels, flanges and supports.
       this.cylinder(train, 0.34, 0.34, 0.45, [-1.55, 1.0, -3.0], darkSteel, "z");
       this.cylinder(train, 0.12, 0.12, 0.42, [-1.55, 1.42, -3.0], brass, "y", 16);
