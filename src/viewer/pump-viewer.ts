@@ -357,7 +357,8 @@ export class PumpViewer {
       const blocked = [-3.375, 0, 3.375].some(cx =>
         Math.abs(next.x - cx) < 1.42 && Math.abs(next.z + 0.1) < 2.7
       );
-      if (!blocked) this.player.root.position.copy(next);\n      else this.movement.set(0, 0, 0);
+      if (!blocked) this.player.root.position.copy(next);
+      else this.movement.set(0, 0, 0);
 
       const heading = Math.atan2(this.movement.x, this.movement.z);
       this.player.root.rotation.y = THREE.MathUtils.lerp(
