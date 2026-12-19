@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { DiagnosticEngine } from "../src/core/diagnostic-engine";
 import { BEARING_LUBRICATION_CASE } from "../src/scenarios/technician-bearing-lubrication";
+import { TECHNICIAN_CASES } from "../src/scenarios/technician-cases";
 
 describe("Technician diagnostic engine", () => {
+  it("keeps the Technician case catalog internally consistent", () => {
+    expect(TECHNICIAN_CASES.map(item => item.id)).toEqual(["WNC-TEC-001", "WNC-TEC-002"]);
+    for (const item of TECHNICIAN_CASES) {
+      expect(item.requiredCheckIds.every(id => item.checks.some(check => check.id === id))).toBe(true);
+      expect(item.hypotheses.some(hypothesis => hypothesis.id === item.correctHypothesisId)).toBe(true);
+      expect(item.actions.some(action => action.id === item.correctActionId)).toBe(true);
+    }
+  });
   it("locks diagnostic checks until the isolation and inspection sequence is complete", () => {
     const engine = new DiagnosticEngine(BEARING_LUBRICATION_CASE);
     const result = engine.performCheck("oil-level", "ZERO_ENERGY_VERIFIED");
