@@ -22,7 +22,7 @@ export const COUPLING_MISALIGNMENT_CASE: DiagnosticCaseDefinition = {
       id: "laser-alignment",
       title: "Measure pump-to-driver alignment",
       tool: "Laser shaft-alignment system",
-      instruction: "Check the coupling alignment against the scenario target. Do not apply a real-world tolerance from this simulated result.",
+      instruction: "With the pump and driver isolated, confirm safe access and an approved manual shaft-rotation method before measuring. Do not energize or jog the driver for alignment readings; compare only with the scenario target.",
       observation: "The simulated shaft alignment is outside the scenario target in both offset and angular alignment.",
       required: true,
       evidenceClass: "SIMULATOR_ONLY"
@@ -30,8 +30,8 @@ export const COUPLING_MISALIGNMENT_CASE: DiagnosticCaseDefinition = {
     {
       id: "vibration",
       title: "Check vibration pattern",
-      tool: "Portable vibration meter",
-      instruction: "Compare axial and radial vibration indications with the recorded baseline.",
+      tool: "Portable vibration meter — pre-shutdown recorded data",
+      instruction: "Review axial and radial vibration readings collected while the pump was operating. Do not attempt a running vibration measurement on an isolated unit.",
       observation: "The axial vibration component is elevated relative to baseline; the indication is consistent with, but not unique to, misalignment.",
       required: true,
       evidenceClass: "SIMULATOR_ONLY"
@@ -39,8 +39,8 @@ export const COUPLING_MISALIGNMENT_CASE: DiagnosticCaseDefinition = {
     {
       id: "bearing-temperature",
       title: "Check bearing-housing temperature",
-      tool: "Infrared thermometer",
-      instruction: "Compare pump and driver bearing-housing temperatures with their recorded baseline.",
+      tool: "Infrared thermometer — recorded pre-shutdown readings",
+      instruction: "Review pump and driver bearing-housing temperature readings captured immediately before shutdown; do not treat post-shutdown cooling temperatures as operating values.",
       observation: "Bearing-housing temperatures remain close to the scenario baseline.",
       required: true,
       evidenceClass: "SIMULATOR_ONLY"
