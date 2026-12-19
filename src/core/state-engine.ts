@@ -1,11 +1,12 @@
 import type { ActionResult, DomainEvent, MaintenanceAction, MaintenanceState } from "./domain";
 
 const TRANSITIONS: Record<MaintenanceAction, { from: MaintenanceState[]; to: MaintenanceState; message: string }> = {
-  STOP_PUMP: { from: ["OPERATING"], to: "STOPPED", message: "Pump stopped. Isolation is still required." },
+  STOP_PUMP: { from: ["OPERATING"], to: "STOPPED", message: "Pump stopped. Energy and process isolation are still required." },
   ISOLATE_ELECTRICAL: { from: ["STOPPED"], to: "ELECTRICALLY_ISOLATED", message: "Electrical isolation recorded. Apply site LOTO and prove isolation." },
-  DEPRESSURISE: { from: ["ELECTRICALLY_ISOLATED"], to: "DEPRESSURISED", message: "Depressurisation recorded. Confirm pressure indication and safe venting." },
+  ISOLATE_PROCESS: { from: ["ELECTRICALLY_ISOLATED"], to: "PROCESS_ISOLATED", message: "Process isolation recorded. Secure and verify all relevant suction, discharge, bypass and auxiliary connections per site procedure." },
+  DEPRESSURISE: { from: ["PROCESS_ISOLATED"], to: "DEPRESSURISED", message: "Depressurisation recorded. Confirm pressure indication and safe venting." },
   DRAIN: { from: ["DEPRESSURISED"], to: "DRAINED", message: "Drain-down recorded. Confirm hazardous fluid is safely contained." },
-  VERIFY_ZERO_ENERGY: { from: ["DRAINED"], to: "ZERO_ENERGY_VERIFIED", message: "Zero-energy verification recorded. Independent physical verification remains mandatory." },
+  VERIFY_ZERO_ENERGY: { from: ["DRAINED"], to: "ZERO_ENERGY_VERIFIED", message: "Zero-energy verification recorded. Independently verify all energy sources and process boundaries before work." },
   OPEN_GUARD: { from: ["ZERO_ENERGY_VERIFIED", "OPENED"], to: "OPENED", message: "Guard access permitted after all simulator safety gates." },
   INSPECT_EXTERNAL: { from: ["ZERO_ENERGY_VERIFIED", "OPENED"], to: "INSPECTED", message: "External inspection recorded." }
 };
