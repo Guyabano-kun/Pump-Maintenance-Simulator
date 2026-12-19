@@ -25,6 +25,7 @@ export class PumpViewer {
   private readonly hallBounds = { minX: -11.5, maxX: 11.5, minZ: -21.5, maxZ: 21.5 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
+  private mentorActor: THREE.Group | null = null;
   private referenceAssetsLoading = false;
   private readonly motorAnchors: THREE.Group[] = [];
   private selected: ComponentId | null = null;
@@ -62,6 +63,7 @@ export class PumpViewer {
     this.scene.add(fill);
 
     this.fallbackHall = this.buildPumpHouse();
+    this.buildInteriorWalls();
     this.buildPumpTrains();
     this.fallbackMentor = this.buildMentor();
 
@@ -170,6 +172,50 @@ export class PumpViewer {
     return environment;
   }
 
+  private buildInteriorWalls(): void {
+    // Permanent interior enclosure remains visible even when the external hall GLB loads.
+    // Dimensions follow the imported hall envelope; this is an enclosing shell, not CAD reconstruction.
+    const walls = new THREE.Group();
+    walls.name = "Pump house interior wall enclosure";
+    const cladding = this.standard("#d5d9d7", 0.12, 0.82);
+    const frame = this.standard("#68757b", 0.72, 0.42);
+    const glazing = new THREE.MeshStandardMaterial({
+      color: "#b9d9e5", metalness: 0.08, roughness: 0.18,
+      transparent: true, opacity: 0.48
+    });
+    const halfX = 11.45;
+    const halfZ = 21.5;
+    const height = 6.2;
+    // Right longitudinal wall is continuous.
+    this.box(walls, [0.22, height, halfZ * 2], [halfX, height / 2, 0], cladding, false);
+    // Left wall: lower/upper cladding and five glazed daylight bays.
+    this.box(walls, [0.22, 2.15, halfZ * 2], [-halfX, 1.075, 0], cladding, false);
+    this.box(walls, [0.22, 1.55, halfZ * 2], [-halfX, 5.425, 0], cladding, false);
+    for (const z of [-16, -8, 0, 8, 16]) {
+      this.box(walls, [0.12, 2.65, 0.16], [-halfX, 3.95, z - 1.75], frame, false);
+      this.box(walls, [0.12, 2.65, 0.16], [-halfX, 3.95, z + 1.75], frame, false);
+      this.box(walls, [0.12, 0.12, 3.5], [-halfX, 2.62, z], frame, false);
+      this.box(walls, [0.12, 0.12, 3.5], [-halfX, 5.28, z], frame, false);
+      this.box(walls, [0.045, 2.5, 3.35], [-halfX + 0.02, 3.95, z], glazing, false);
+    }
+    // Far end wall with a 1.2 m personnel-door opening.
+    this.box(walls, [10.8, height, 0.22], [5.05, height / 2, -halfZ], cladding, false);
+    this.box(walls, [10.8, height, 0.22], [-5.05, height / 2, -halfZ], cladding, false);
+    this.box(walls, [1.0, height, 0.22], [0, height / 2, -halfZ], cladding, false);
+    this.box(walls, [1.2, 0.16, 0.22], [-3.0, 2.82, -halfZ], frame, false);
+    this.box(walls, [1.2, 0.16, 0.22], [-3.0, 0.08, -halfZ], frame, false);
+    // Near end wall is continuous; the initial player position remains inside the room.
+    this.box(walls, [halfX * 2, height, 0.22], [0, height / 2, halfZ], cladding, false);
+    // Structural wall columns and roof-level perimeter beam.
+    for (const z of [-20, -12, -4, 4, 12, 20]) {
+      this.box(walls, [0.18, height, 0.18], [-halfX + 0.1, height / 2, z], frame);
+      this.box(walls, [0.18, height, 0.18], [halfX - 0.1, height / 2, z], frame);
+    }
+    this.box(walls, [0.18, 0.18, halfZ * 2], [-halfX, 6.12, 0], frame);
+    this.box(walls, [0.18, 0.18, halfZ * 2], [halfX, 6.12, 0], frame);
+    this.scene.add(walls);
+  }
+
   private buildPumpTrains(): void {
     const casing = this.standard("#718795", 0.72, 0.34);
     const steel = this.standard("#aebbc1", 0.82, 0.28);
@@ -210,7 +256,7 @@ export class PumpViewer {
       const couplingGuard = this.box(train, [1.05, 0.85, 0.82], [0, 2.05, 2.45], brass);
       this.box(train, [0.13, 0.16, 0.72], [0, 2.48, 2.45], steel);
       const motor = new THREE.Group();
-      motor.position.set(0, 1.2, 3.55);
+      motor.position.set(0, 0.51, 3.55);
       train.add(motor);
       this.motorAnchors.push(motor);
       const fallbackMotor = this.cylinder(motor, 0.68, 0.68, 1.9, [0, 0.52, 0], motorBlue, "z", 40);
@@ -275,6 +321,9 @@ export class PumpViewer {
 
       // Anchor and support plates; no dimensions or OEM tolerances are implied.
       this.box(train, [1.35, 0.12, 0.5], [0, 0.45, -1.0], steel);
+      this.box(train, [1.25, 0.42, 2.15], [0, 0.70, -0.95], darkSteel);
+      this.box(train, [1.15, 0.12, 0.5], [0, 0.45, 3.55], steel);
+      this.box(train, [1.0, 0.18, 1.65], [0, 0.60, 3.55], darkSteel);
       this.box(train, [1.15, 0.12, 0.5], [0, 0.45, 3.55], steel);
       if (index === 0) {
         this.registerComponent("barrel", barrel);
@@ -490,7 +539,7 @@ export class PumpViewer {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "shift"].includes(key)) {
       event.preventDefault();
       this.keys.add(key);
     }
@@ -511,21 +560,43 @@ export class PumpViewer {
     const moving = input.lengthSq() > 0;
     if (moving) {
       input.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
-      const next = this.camera.position.clone().addScaledVector(input, 2.4 * delta);
+      const running = this.keys.has("shift");\n      const moveSpeed = running ? 5.2 : 2.4;\n      const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
       next.z = THREE.MathUtils.clamp(next.z, this.hallBounds.minZ, this.hallBounds.maxZ);
       // Maintain the left-side access aisle; do not allow walking through the pump plinths.
       const insideEquipment = next.x > -0.4 && next.x < 4.5 && [14.25, 4.75, -4.75, -14.25].some(z => Math.abs(next.z - z) < 4.35);
       if (!insideEquipment) this.camera.position.set(next.x, 1.68, next.z);
-      this.walkPhase += delta * 8.5;
+      this.walkPhase += delta * (running ? 14 : 8.5);
     }
-    const stride = moving ? Math.sin(this.walkPhase) : 0;
+    const running = this.keys.has("shift");\n    const stride = moving ? Math.sin(this.walkPhase) : 0;
     this.leftHand.position.y = -0.04 + stride * 0.035 + this.actionPulse * 0.12;
     this.rightHand.position.y = -0.04 - stride * 0.035 + this.actionPulse * 0.12;
     this.leftHand.rotation.x = (moving ? Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
     this.rightHand.rotation.x = (moving ? -Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
     this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
-    this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * 0.018 : 0);
+    this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * (running ? 0.035 : 0.018) : 0);\n    this.updateMentorFollow(delta, moving);
+  }
+
+  private updateMentorFollow(delta: number, playerMoving: boolean): void {
+    if (!this.mentorActor) return;
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const desired = this.camera.position.clone().addScaledVector(forward, -2.2);
+    desired.x = THREE.MathUtils.clamp(desired.x, this.hallBounds.minX + 1.0, this.hallBounds.maxX - 1.0);
+    desired.z = THREE.MathUtils.clamp(desired.z, this.hallBounds.minZ + 1.0, this.hallBounds.maxZ - 1.0);
+    const dx = desired.x - this.mentorActor.position.x;
+    const dz = desired.z - this.mentorActor.position.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance > 0.85) {
+      const followSpeed = Math.min(4.8, distance * 2.0);
+      const step = Math.min(distance, followSpeed * delta);
+      this.mentorActor.position.x += dx / distance * step;
+      this.mentorActor.position.z += dz / distance * step;
+      this.mentorActor.rotation.y = Math.atan2(dx, dz);
+    } else if (!playerMoving) {
+      const faceX = this.camera.position.x - this.mentorActor.position.x;
+      const faceZ = this.camera.position.z - this.mentorActor.position.z;
+      this.mentorActor.rotation.y = Math.atan2(faceX, faceZ);
+    }
   }
 
   performActionAnimation(): void {
