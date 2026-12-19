@@ -4,7 +4,7 @@
 
 Engineering logic is independent of rendering, browser UI and asset format. The 3D scene displays equipment state; it does not own engineering rules.
 
-## Implemented vertical slice — 0.1.0
+## Implemented vertical slice — 0.2.0
 
 ### Equipment Model
 - src/core/domain.ts
@@ -27,7 +27,17 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 ### Scenario Engine
 - src/scenarios/first-isolation.ts
 - First deterministic Training scenario contract: safe preparation and external inspection.
+- src/scenarios/technician-bearing-lubrication.ts
+- First Technician case: simulator-only evidence for a scenario-assumed oil-lubricated bearing arrangement.
 - Scenario data is separate from UI rendering.
+
+### Diagnostic Engine
+- src/core/diagnostic-engine.ts
+- Enforces the inspected-safe-state prerequisite for diagnostic checks.
+- Requires all mandatory evidence checks before diagnosis.
+- Separates evidence collection, root-cause hypothesis selection and corrective-action decision.
+- Records diagnostic events and rejects premature or duplicate actions.
+- Does not assign real-world thresholds or claim a confirmed cause for the underlying lubricant loss.
 
 ### 3D Adapter
 - src/viewer/pump-viewer.ts
@@ -43,13 +53,13 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 
 ## Core components — planned extensions
 
-- Failure Engine: causal failure modes, symptoms and diagnostic evidence.
+- General Failure Engine: reusable failure mechanisms, causal propagation and configurable fault combinations.
 - Behaviour Engine: transparent rule-based vibration, temperature, leakage and lubrication response.
 - Scoring Engine: safety gates, procedural sequence, diagnosis, maintenance decision and verification.
 - Persistence adapter: deterministic session save/load.
 - Instrument model: simulated measurement tools and traceable measurement results.
 
-These components are not yet implemented. They must be added as independent domain modules when their first scenario requires them; do not pre-build unused abstractions.
+These components remain future extensions. Add them as independent domain modules when their first scenario requires them; do not pre-build unused abstractions.
 
 ## Data flow
 
