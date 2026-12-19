@@ -23,10 +23,10 @@ The first implementation target is **Training + Technician**. Expert-level fidel
 - TypeScript + Vite browser application.
 - Renderer-independent representative equipment configuration (WNC-REP-001).
 - Three.js 3D viewport with orbit/zoom, component selection and exploded-view toggle.
-- Mandatory ordered isolation sequence: stop, electrical isolation, depressurise, drain, verify zero energy, open access, inspect.
+- Ordered safety sequence: stop, electrical isolation, process isolation, depressurise, drain, verify zero energy, open access, inspect.
 - State-transition rejection for actions attempted out of sequence.
-- Append-only in-session event history and resettable scenario.
-- Initial automated tests for safety gates and state transitions.
+- In-session event history and resettable scenario.
+- Automated tests for key safety gates and state transitions.
 - Explicit evidence labels: OEM-confirmed family facts, simulator assumptions and unknown unit-specific data.
 
 The current visual model is deliberately schematic. It is not dimensionally accurate, does not encode a confirmed bearing/seal arrangement or stage count, and must not be used for maintenance planning.
@@ -37,7 +37,7 @@ The current visual model is deliberately schematic. It is not dimensionally accu
 2. Never present assumed geometry or values as actual WNC unit data.
 3. Do not invent real-world torque, clearance, fit, seal-setting or vibration acceptance limits.
 4. Safety gates cannot be bypassed for convenience or scoring.
-5. Actual site isolation, LOTO, depressurisation, draining and zero-energy verification remain governed by approved site procedures.
+5. Actual electrical and process isolation, LOTO, depressurisation, draining and zero-energy verification remain governed by approved site procedures.
 6. Correct escalation to workshop/OEM level is a valid outcome.
 7. Core engineering logic must not depend on Three.js, DOM or UI.
 8. Scenarios must be repeatable and regression-tested.
