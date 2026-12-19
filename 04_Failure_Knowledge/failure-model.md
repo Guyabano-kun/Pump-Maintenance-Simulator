@@ -22,6 +22,10 @@ Every failure record must preserve the causal chain:
 
 This is an initial engineering taxonomy, not a statement of observed WNC failure frequency or probability.
 
+## Implemented Technician case — lubrication distress
+
+Scenario `WNC-TEC-001` models a representative oil-lubricated bearing-housing arrangement as an explicit simulator-only assumption. The case uses low indicated oil level, elevated bearing-housing temperature and increased vibration relative to the scenario baseline as corroborating evidence for insufficient lubrication. Absence of visible external leakage is additional negative evidence only; it does not prove where the lubricant went. The underlying cause of the low level remains unresolved and must be investigated. No numerical OEM limits, lubricant grade, fill quantity or bearing-specific acceptance criteria are asserted.
+
 ## Root-cause discipline
 
 - Symptoms are not root causes.
