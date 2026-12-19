@@ -1,42 +1,43 @@
 # Validation Strategy
 
-## Validation layers
+## Validation for initial release — Training and Technician
 
-### 1. Evidence validation
-- Every nontrivial engineering parameter has source, revision, applicability, units, and evidence class.
-- Conflicts are logged; no silent selection.
-- Unknowns remain null/unknown, not guessed.
+### 1. Equipment and evidence
+- Representative configuration is internally consistent and clearly labelled.
+- Major components used in scenarios are identified.
+- Assumptions and unknowns are visible in the project data.
+- No illustrative value is presented as an OEM limit.
 
-### 2. Domain model validation
-- Equipment configuration schema validation.
-- State-transition tests.
-- Maintenance precondition and safety-gate tests.
-- Failure-causality consistency checks.
-- Units and dimensional consistency checks.
+### 2. Safety and workflow
+- Isolation and safe-state gates cannot be bypassed.
+- Unsafe or out-of-sequence actions are rejected.
+- Stop-work and escalation paths work.
+- Correct escalation is accepted and scored.
 
-### 3. Engineering rule validation
-- Each numerical limit traced to OEM, licensed standard, or approved site basis.
-- Independent engineering review for safety-critical rules.
-- No unvalidated numerical prediction presented as plant-grade.
+### 3. Simulator behaviour
+- State transitions are tested.
+- Each supported failure scenario produces the expected symptoms.
+- Basic diagnostic choices lead to deterministic outcomes.
+- Scenario-only behaviour values are clearly marked.
 
-### 4. Scenario validation
-- Deterministic replay.
-- Expected diagnosis and acceptable alternatives.
-- Negative tests for unsafe/out-of-sequence actions.
-- Regression tests for all previously accepted scenarios.
+### 4. 3D and browser
+- Major component selection works.
+- Camera controls and exploded view work.
+- Component IDs map correctly to equipment state.
+- Browser runtime and interaction are tested.
 
-### 5. 3D validation
-- Geometry-to-drawing review at claimed fidelity level.
-- Component-ID coverage.
-- Assembly hierarchy and exploded transforms.
-- Browser performance and interaction tests.
+### 5. Regression
+- Previously accepted scenarios are rerun after changes.
+- Critical safety tests are mandatory for every release.
 
-### 6. Release validation
-- No unresolved critical safety or configuration defects.
-- All required tests pass.
-- Change log and source register updated.
-- Release notes state limitations and supported configurations.
+## Additional validation for Expert — deferred
+
+- Unit-specific configuration reconciled against approved drawings and BOM.
+- Dimensional values and acceptance limits traced to applicable OEM/standard/site sources.
+- Seal and bearing procedures checked against component OEM documentation.
+- Drawing-derived geometry reviewed.
+- Advanced diagnostic and overhaul scenarios independently reviewed by a competent rotating-equipment specialist.
 
 ## Acceptance rule
 
-A feature is not complete merely because it renders or runs. It is complete only when its engineering basis, state behaviour, failure behaviour, tests, and known limitations are reviewed and recorded.
+Training and Technician can be released with a representative model and bounded rule-based behaviour. Expert cannot be released until its additional evidence and validation requirements are met.
