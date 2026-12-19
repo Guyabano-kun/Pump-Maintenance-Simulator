@@ -1,92 +1,100 @@
 # Engineering Design Basis
 
-**Document status:** Initial controlled baseline  
+**Status:** Initial baseline, simplified delivery scope  
 **Applies to:** Interactive Centrifugal Pump Maintenance Simulator  
-**Reference equipment:** Flowserve Worthington WNC family, API 610 BB5  
-**Revision:** 0.1
+**Reference family:** Flowserve Worthington WNC, API 610 BB5  
+**Revision:** 0.2
 
 ## 1. Purpose
 
-Define the engineering basis for a browser-based maintenance training simulator. The product is a training and decision-support tool, not an OEM service instruction, work permit, or substitute for site procedures.
+Define the engineering basis for a browser-based maintenance training simulator. The first release targets Training and Technician levels. It is a learning tool, not an OEM service instruction or substitute for permits, site procedures, or qualified supervision.
 
-## 2. Equipment basis
+## 2. Equipment representation
 
-The WNC is a multistage diffuser-type barrel pump family. The OEM manual describes a cartridge containing the pumping element, seals, and bearings, installed in a barrel/casing arrangement. The casing arrangement permits cartridge removal without disturbing connected suction and discharge piping, subject to the actual installation and approved procedure.
+The WNC is a multistage diffuser-type barrel pump family. The OEM manual describes a cartridge containing the pumping element, seals and bearings, fitted into a barrel/casing arrangement.
 
-The WNC family includes configuration alternatives. Examples described by the OEM include antifriction bearing arrangements and sleeve radial bearings with different thrust-bearing options; first-stage double-suction is also an option. These alternatives must not be combined into one supposedly universal configuration.
+WNC configurations vary. The simulator will initially use **one representative family-level configuration** selected for training clarity. It must be labelled representative and must not be described as the exact configuration of a real pump tag.
 
-**Configuration rule:** a specific simulated unit is not considered defined until its contract cross-section drawing, general arrangement, data sheet, BOM, rotor/bearing details, and seal documentation have been reconciled.
+For Training and Technician, a complete unit-specific drawing pack is not a prerequisite. A simplified component arrangement based on public OEM information and clearly documented assumptions is sufficient.
 
-## 3. Evidence hierarchy
+For Expert, unit-specific cross-section, GA, data sheet, BOM, rotor/bearing details, and mechanical-seal documentation remain mandatory.
 
-Use evidence in this order, subject to applicability:
+## 3. Evidence classes
 
-1. Unit-specific approved as-built/contract documents and OEM instructions.
-2. Applicable licensed standards and regulatory/site requirements.
-3. Component OEM documentation (mechanical seal, bearings, coupling, instrumentation).
-4. Recognized industry guidance and technical literature.
-5. Explicit simulator assumptions, clearly identified and bounded.
+- **OEM-CONFIRMED:** stated in applicable OEM documentation.
+- **UNIT-CONFIRMED:** verified against documents for a specific pump tag.
+- **STANDARD-REFERENCE:** derived from a cited standard; applicability must be checked.
+- **INDUSTRY-REFERENCE:** supported by recognized technical guidance.
+- **SIMULATOR-ASSUMPTION:** simplified training input, not a plant fact.
+- **UNKNOWN:** not established.
 
-A lower-tier source cannot silently override a higher-tier requirement.
+Apply evidence labels to important equipment characteristics, procedure rules and scenario parameters. For the initial non-Expert release, a concise source or assumption note is sufficient; full unit-level traceability is reserved for Expert.
 
-## 4. Evidence labels
+## 4. Scope by training level
 
-- **OEM-CONFIRMED:** explicitly supported by applicable OEM documentation.
-- **UNIT-CONFIRMED:** supported by approved documents for the specific pump tag.
-- **STANDARD-REFERENCE:** supported by a cited standard; applicability and edition must be checked.
-- **INDUSTRY-REFERENCE:** supported by credible technical literature or recognized guidance.
-- **SIMULATOR-ASSUMPTION:** an intentionally simplified model input, not a plant fact.
-- **UNKNOWN:** evidence is unavailable or conflicting.
+### Training
+- Identify major pump components.
+- Understand the maintenance sequence and basic hazards.
+- Follow guided inspection and isolation steps.
+- Recognize obvious symptoms such as leakage, abnormal temperature and vibration indication.
+- Learn when to stop and escalate.
 
-Every equipment parameter and rule in the simulator must carry one of these labels and a source/reference identifier.
+### Technician
+- Perform a basic inspection independently.
+- Select from a limited set of diagnostic tools.
+- Interpret a focused set of symptoms and measurements.
+- Identify a likely failure mode from a bounded scenario.
+- Complete selected routine maintenance and assembly checks.
+- Decide when work must be escalated to a workshop or specialist.
+
+### Expert — deferred
+- Detailed unit-specific diagnosis and repair disposition.
+- Configuration-specific dimensional inspection and acceptance.
+- Detailed cartridge overhaul and advanced seal/bearing work.
+- Advanced competing failure hypotheses and deeper engineering analysis.
+- Requires verified OEM/as-built data and specialist procedures.
 
 ## 5. Maintenance boundaries
 
-### Field maintenance
-External inspection, safe isolation verification, condition checks, approved routine maintenance, and only those removal/replacement activities explicitly allowed by the applicable OEM instructions and site procedures.
+The simulator distinguishes:
+- **Field/basic maintenance:** inspection, safe isolation, routine checks and selected permitted maintenance tasks.
+- **Workshop cartridge overhaul:** specialist tooling, detailed measurements, alignment fixtures and balancing where required.
+- **Factory/specialist repair:** work requiring OEM or qualified specialist facilities.
 
-### Workshop cartridge overhaul
-Specialized cartridge disassembly and inspection, dimensional assessment, controlled fitting/replacement, use of dedicated alignment fixtures, and rotor balancing where required. The WNC OEM instructions describe specialized tooling and alignment requirements for cartridge work. This is not to be represented as ordinary field maintenance.
-
-### Factory/specialist repair
-Operations requiring OEM or qualified specialist facilities, controlled machining, specialist balancing, engineering disposition, or proprietary processes. The simulator must stop and escalate rather than inventing a field repair method.
+Training and Technician users are not expected to execute workshop or factory repairs. Correct identification and escalation are sufficient.
 
 ## 6. Safety basis
 
-The simulator shall enforce a safe sequence: identify equipment, assess hazards, isolate all relevant energy sources, apply the applicable site LOTO process, verify zero-energy state, drain/depressurize/flush as required, and confirm safe conditions before opening equipment.
+Safety requirements are not simplified. Every level must enforce equipment identification, hazard awareness, isolation, stored-energy control, verification of safe state, and stop-work conditions before access or disassembly.
 
-LOTO requirements are jurisdiction- and site-dependent. OSHA 29 CFR 1910.147 is a US regulatory reference, not a universal legal rule. Actual site procedures and applicable local law govern real work.
+LOTO implementation depends on jurisdiction and site procedure. OSHA 29 CFR 1910.147 is a US reference, not a universal legal requirement.
 
-## 7. Functional training sequence
+## 7. Initial workflow
 
-1. Pre-job review and equipment identification.
-2. Inspection and symptom capture.
-3. Isolation and zero-energy verification.
-4. Approved field disassembly / cartridge removal where in scope.
-5. Component inspection and defect assessment.
-6. Repair disposition: field, workshop, or specialist.
-7. Assembly using configuration-specific procedure and controlled values.
-8. Alignment and auxiliary-system checks as applicable.
-9. Commissioning and controlled return to service.
-10. Post-maintenance verification and handover.
+1. Equipment identification and job preparation.
+2. External inspection and symptom capture.
+3. Safe shutdown, isolation and zero-energy verification.
+4. Selected basic disassembly.
+5. Component recognition and visual defect assessment.
+6. Basic maintenance or escalation decision.
+7. Reassembly checks using scenario-defined instructions.
+8. Pre-start checks.
+9. Controlled commissioning scenario and post-maintenance verification.
 
 ## 8. Simulation fidelity
 
-The first release should use a transparent, rule-based engineering model. Do not claim CFD-grade hydraulics, rotor-dynamic fidelity, seal-film simulation, or validated vibration prediction. Use bounded qualitative/quantitative models only where their inputs and validation basis are documented.
+The first release may use simplified, rule-based behaviour. It may represent qualitative changes in vibration, temperature, leakage and lubrication condition. It must not claim validated CFD, rotor-dynamic, seal-film, or plant-grade predictive accuracy.
 
-## 9. Exclusions
+Illustrative numerical values may be used inside scenarios only when visibly labelled **SIMULATOR-ONLY** and must not be presented as OEM acceptance limits.
 
-- No claim of API certification or OEM endorsement.
-- No replacement for site permit-to-work, LOTO, risk assessment, or approved maintenance procedures.
-- No universal WNC dimensional tolerances or torque values.
-- No generic seal assembly instructions in place of the seal OEM manual.
-- No fabricated failure probabilities or service-life predictions.
+## 9. Expert-level hold points
 
-## 10. Open engineering hold points
+Expert mode requires:
+- Contract cross-section and GA.
+- Pump data sheet and BOM.
+- Confirmed bearing and seal configuration.
+- Seal OEM drawings and instructions.
+- Approved fits, clearances, runout and torque values.
+- Hydraulic curve, test report and rotor balancing requirements.
 
-- Obtain contract pump cross-section and GA.
-- Obtain pump data sheet and full BOM.
-- Confirm bearing and mechanical-seal configurations.
-- Obtain seal OEM drawings and instructions.
-- Obtain approved fits, clearances, runout limits, torque values, and balancing requirements.
-- Confirm intended training audience, jurisdiction, and maintenance competency level.
+These are not blockers for the Training and Technician release.
