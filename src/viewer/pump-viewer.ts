@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { ComponentId } from "../core/domain";
 
 type CharacterRig = {
@@ -41,13 +42,13 @@ export class PumpViewer {
   private readonly movement = new THREE.Vector3();
   private readonly cameraOffset = new THREE.Vector3(0, 5.2, 8.2);
   private readonly hallBounds = { minX: -5.0, maxX: 5.0, minZ: -3.75, maxZ: 3.75 };
-  private lastMoveTime = 0;
   private selected: ComponentId | null = null;
   private exploded = false;
   private readonly onSelect: (id: ComponentId | null) => void;
 
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void) {
     this.onSelect = onSelect;
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -179,11 +180,9 @@ export class PumpViewer {
         const mixer = new THREE.AnimationMixer(model);
         const idleClip = gltf.animations.find(clip => /idle|bind/i.test(clip.name));
         const walkClip = gltf.animations.find(clip => /walk/i.test(clip.name));
-        const talkClip = gltf.animations.find(clip => /talk/i.test(clip.name));
         const idle = idleClip ? mixer.clipAction(idleClip) : undefined;
         const walk = walkClip ? mixer.clipAction(walkClip) : undefined;
         idle?.play();
-        if (role === "mentor" && talkClip) mixer.clipAction(talkClip).play();
         const character: CharacterRig = { root, mixer, idle, walk, role };
         this.characters.push(character);
         if (role === "technician") this.player = character;
