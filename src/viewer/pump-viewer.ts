@@ -314,8 +314,8 @@ export class PumpViewer {
       }, undefined, error => console.error(`Could not load ${role} character GLB`, error));
     };
 
-    loadRole("technician", new THREE.Vector3(0, 0, 3.0), Math.PI);
-    loadRole("mentor", new THREE.Vector3(-4.0, 0, 2.5), Math.PI);
+    loadRole("technician", new THREE.Vector3(0, 0, 3.45), Math.PI);
+    loadRole("mentor", new THREE.Vector3(-4.75, 0, 3.0), Math.PI);
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
@@ -357,7 +357,7 @@ export class PumpViewer {
       const blocked = [-3.375, 0, 3.375].some(cx =>
         Math.abs(next.x - cx) < 1.42 && Math.abs(next.z + 0.1) < 2.7
       );
-      if (!blocked) this.player.root.position.copy(next);
+      if (!blocked) this.player.root.position.copy(next);\n      else this.movement.set(0, 0, 0);
 
       const heading = Math.atan2(this.movement.x, this.movement.z);
       this.player.root.rotation.y = THREE.MathUtils.lerp(
