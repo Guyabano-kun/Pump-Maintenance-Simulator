@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.1.0 — Project foundation
+## 0.1.0 — Initial browser vertical slice
+- Added a TypeScript/Vite application foundation.
+- Added renderer-independent equipment configuration and state-transition engine.
+- Added a mandatory isolation sequence with safety gates and event history.
+- Added a Three.js representative WNC-family visualisation with component selection and exploded view.
+- Added the first Training scenario and automated state-engine tests.
+- Updated architecture, application boundary, validation status and local run instructions.
 
+All geometry is illustrative. This release does not represent a specific pump tag and does not provide approved maintenance instructions.
+
+## 0.0.1 — Project foundation
 - Established repository structure and engineering evidence controls.
 - Recorded Flowserve Worthington WNC as the reference pump family, not a uniquely defined as-built unit.
 - Separated field maintenance, workshop cartridge overhaul, and factory/specialist repair.
 - Defined boundaries between equipment model, engineering engines, 3D rendering, and browser UI.
-- Added standards and OEM source registers, configuration gaps, failure-model schema, workflow baseline, and validation gates.
-- No executable simulator or validated 3D pump asset is claimed in this release.
+- Added standards and OEM source registers, configuration gaps, failure-model schema, workflow baseline and validation strategy.
