@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { ComponentId } from "../core/domain";
 
 export class PumpViewer {
@@ -18,7 +21,10 @@ export class PumpViewer {
   private readonly rightHand = new THREE.Group();
   private walkPhase = 0;
   private actionPulse = 0;
-  private readonly hallBounds = { minX: -5.8, maxX: 5.8, minZ: -8.7, maxZ: 8.7 };
+  private readonly hallBounds = { minX: -11.5, maxX: 11.5, minZ: -21.5, maxZ: 21.5 };
+  private fallbackHall: THREE.Group | null = null;
+  private fallbackMentor: THREE.Group | null = null;
+  private readonly motorAnchors: THREE.Group[] = [];
   private selected: ComponentId | null = null;
   private exploded = false;
   private readonly onSelect: (id: ComponentId | null) => void;
@@ -34,7 +40,7 @@ export class PumpViewer {
     this.renderer.toneMappingExposure = 1.12;
     host.appendChild(this.renderer.domElement);
 
-    this.camera.position.set(-3.9, 1.68, 7.6);
+    this.camera.position.set(-8.5, 1.68, 18.5);
     this.camera.rotation.order = "YXZ";
     this.yaw = 0;
     this.pitch = -0.035;
@@ -53,9 +59,10 @@ export class PumpViewer {
     fill.position.set(8, 6, 8);
     this.scene.add(fill);
 
-    this.buildPumpHouse();
+    this.fallbackHall = this.buildPumpHouse();
     this.buildPumpTrains();
-    this.buildMentor();
+    this.fallbackMentor = this.buildMentor();
+    void this.loadReferenceAssets();
     this.buildFirstPersonArms();
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointer);
     this.renderer.domElement.addEventListener("click", this.requestPointerLock);
@@ -102,8 +109,9 @@ export class PumpViewer {
     return mesh;
   }
 
-  private buildPumpHouse(): void {
-    // Reference-led pump house: long rectangular bay, clear left access aisle,
+  private buildPumpHouse(): THREE.Group {
+    const environment = new THREE.Group();
+    // Local fallback remains available if the external CC0 hall asset cannot load.\n    // Reference-led pump house: long rectangular bay, clear left access aisle,
     // three parallel pump plinths, white industrial cladding and overhead steelwork.
     const floor = this.standard("#aeb2b2", 0.08, 0.88);
     const wall = this.standard("#d8dcda", 0.12, 0.82);
@@ -111,53 +119,55 @@ export class PumpViewer {
     const steel = this.standard("#66737a", 0.72, 0.42);
     const glass = new THREE.MeshStandardMaterial({ color: "#b9d9e5", metalness: 0.12, roughness: 0.18, transparent: true, opacity: 0.42 });
     const green = this.standard("#145d3c", 0.58, 0.32);
-    this.box(this.scene, [14, 0.22, 20], [0, -0.11, 0], floor, false);
+    this.box(environment, [14, 0.22, 20], [0, -0.11, 0], floor, false);
     // Side walls with large daylight windows on the left and service panels on the right.
-    this.box(this.scene, [0.22, 5.8, 20], [-7, 2.9, 0], wall, false);
-    this.box(this.scene, [0.22, 5.8, 20], [7, 2.9, 0], wall, false);
-    this.box(this.scene, [14, 5.8, 0.22], [0, 2.9, -10], wall, false);
-    this.box(this.scene, [14, 5.8, 0.22], [0, 2.9, 10], wall, false);
+    this.box(environment, [0.22, 5.8, 20], [-7, 2.9, 0], wall, false);
+    this.box(environment, [0.22, 5.8, 20], [7, 2.9, 0], wall, false);
+    this.box(environment, [14, 5.8, 0.22], [0, 2.9, -10], wall, false);
+    this.box(environment, [14, 5.8, 0.22], [0, 2.9, 10], wall, false);
     // Continuous translucent clerestory / window bays along the aisle wall.
     for (const z of [-7, -3.5, 0, 3.5, 7]) {
-      this.box(this.scene, [0.04, 1.65, 2.35], [-6.86, 3.35, z], glass, false);
-      this.box(this.scene, [0.08, 0.08, 2.5], [-6.8, 2.5, z], steel, false);
-      this.box(this.scene, [0.08, 0.08, 2.5], [-6.8, 4.2, z], steel, false);
+      this.box(environment, [0.04, 1.65, 2.35], [-6.86, 3.35, z], glass, false);
+      this.box(environment, [0.08, 0.08, 2.5], [-6.8, 2.5, z], steel, false);
+      this.box(environment, [0.08, 0.08, 2.5], [-6.8, 4.2, z], steel, false);
     }
     // Personnel door at the far end, with a glazed vision panel.
-    this.box(this.scene, [1.45, 2.8, 0.08], [-4.8, 1.4, -9.84], steel, false);
-    this.box(this.scene, [1.3, 2.65, 0.06], [-4.8, 1.35, -9.78], wall, false);
-    this.box(this.scene, [0.42, 0.7, 0.04], [-4.8, 2.0, -9.73], glass, false);
+    this.box(environment, [1.45, 2.8, 0.08], [-4.8, 1.4, -9.84], steel, false);
+    this.box(environment, [1.3, 2.65, 0.06], [-4.8, 1.35, -9.78], wall, false);
+    this.box(environment, [0.42, 0.7, 0.04], [-4.8, 2.0, -9.73], glass, false);
     // Roof deck, longitudinal girders and repeated portal frames.
-    this.box(this.scene, [14, 0.18, 20], [0, 5.85, 0], roof, false);
+    this.box(environment, [14, 0.18, 20], [0, 5.85, 0], roof, false);
     for (const x of [-6.3, -3.2, 0, 3.2, 6.3]) {
-      this.box(this.scene, [0.18, 0.22, 20], [x, 5.55, 0], steel);
-      this.box(this.scene, [0.18, 5.55, 0.18], [x, 2.78, -9.5], steel);
-      this.box(this.scene, [0.18, 5.55, 0.18], [x, 2.78, 9.5], steel);
-      this.box(this.scene, [0.18, 0.18, 19], [x, 5.35, 0], steel);
+      this.box(environment, [0.18, 0.22, 20], [x, 5.55, 0], steel);
+      this.box(environment, [0.18, 5.55, 0.18], [x, 2.78, -9.5], steel);
+      this.box(environment, [0.18, 5.55, 0.18], [x, 2.78, 9.5], steel);
+      this.box(environment, [0.18, 0.18, 19], [x, 5.35, 0], steel);
     }
     for (const z of [-8, -4, 0, 4, 8]) {
-      this.box(this.scene, [13.2, 0.12, 0.16], [0, 5.58, z], steel);
-      this.box(this.scene, [0.12, 0.38, 0.12], [-6.3, 5.35, z], steel);
-      this.box(this.scene, [0.12, 0.38, 0.12], [6.3, 5.35, z], steel);
+      this.box(environment, [13.2, 0.12, 0.16], [0, 5.58, z], steel);
+      this.box(environment, [0.12, 0.38, 0.12], [-6.3, 5.35, z], steel);
+      this.box(environment, [0.12, 0.38, 0.12], [6.3, 5.35, z], steel);
     }
     // Cable ladder over the pump row and lighting fixtures.
-    this.box(this.scene, [0.65, 0.12, 18], [4.9, 5.05, 0], steel);
+    this.box(environment, [0.65, 0.12, 18], [4.9, 5.05, 0], steel);
     for (const z of [-7, -3, 1, 5]) {
-      this.box(this.scene, [0.55, 0.07, 0.7], [-2.5, 5.35, z], this.standard("#f2efda", 0.05, 0.3), false);
+      this.box(environment, [0.55, 0.07, 0.7], [-2.5, 5.35, z], this.standard("#f2efda", 0.05, 0.3), false);
     }
     // Long green suction/discharge headers characteristic of the supplied reference.
-    this.pipe(this.scene, [new THREE.Vector3(1.3, 3.65, 9.2), new THREE.Vector3(1.3, 3.65, 5), new THREE.Vector3(1.3, 3.65, 0), new THREE.Vector3(1.3, 3.65, -5), new THREE.Vector3(1.3, 3.65, -9.2)], 0.42, green);
-    this.pipe(this.scene, [new THREE.Vector3(3.0, 2.75, 9.2), new THREE.Vector3(3.0, 2.75, 5), new THREE.Vector3(3.0, 2.75, 0), new THREE.Vector3(3.0, 2.75, -5), new THREE.Vector3(3.0, 2.75, -9.2)], 0.32, green);
+    this.pipe(environment, [new THREE.Vector3(-0.05, 3.65, 20.8), new THREE.Vector3(-0.05, 3.65, 10), new THREE.Vector3(-0.05, 3.65, 0), new THREE.Vector3(-0.05, 3.65, -10), new THREE.Vector3(-0.05, 3.65, -20.8)], 0.42, green);
+    this.pipe(environment, [new THREE.Vector3(3.05, 2.75, 20.8), new THREE.Vector3(3.05, 2.75, 10), new THREE.Vector3(3.05, 2.75, 0), new THREE.Vector3(3.05, 2.75, -10), new THREE.Vector3(3.05, 2.75, -20.8)], 0.32, green);
     // Open cable trench along the left-side access route.
-    this.box(this.scene, [0.62, 0.12, 19.4], [-6.15, 0.02, 0], steel, false);
-    for (let z = -9.5; z <= 9.5; z += 0.5) this.box(this.scene, [0.58, 0.035, 0.035], [-6.15, 0.1, z], roof, false);
+    this.box(environment, [0.62, 0.12, 19.4], [-6.15, 0.02, 0], steel, false);
+    for (let z = -9.5; z <= 9.5; z += 0.5) this.box(environment, [0.58, 0.035, 0.035], [-6.15, 0.1, z], roof, false);
     // Sunlight entering through windows; the directional light is aligned with the window wall.
     const sun = new THREE.DirectionalLight(0xfff1d8, 2.6);
     sun.position.set(-9, 8, 2);
     sun.target.position.set(1.5, 0, -1);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    this.scene.add(sun, sun.target);
+    environment.add(sun, sun.target);
+    this.scene.add(environment);
+    return environment;
   }
 
   private buildPumpTrains(): void {
@@ -305,7 +315,7 @@ export class PumpViewer {
     this.componentGroups.set(id, group);
   }
 
-  private buildMentor(): void {
+  private buildMentor(): THREE.Group {
     const mentor = new THREE.Group();
     mentor.name = "Mentor technician";
     const orange = this.standard("#d96a20", 0.04, 0.78);
@@ -341,6 +351,81 @@ export class PumpViewer {
     mentor.position.set(-0.8, 0, -2.1);
     mentor.rotation.y = Math.PI * 0.88;
     this.scene.add(mentor);
+  }
+
+  private async loadReferenceAssets(): Promise<void> {
+    const ktx2 = new KTX2Loader()
+      .setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/")
+      .detectSupport(this.renderer);
+    const loader = new GLTFLoader();
+    loader.setKTX2Loader(ktx2);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+
+    // CC0 industrial hall by tevy. Pinned version; dimensions 25.3 × 12.4 × 46.35 m.
+    try {
+      const hall = await loader.loadAsync("https://tevy.dev/models/factory-hall/v1/lod0.glb");
+      const model = hall.scene;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const center = bounds.getCenter(new THREE.Vector3());
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= bounds.min.y;
+      model.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+        }
+      });
+      this.scene.add(model);
+      if (this.fallbackHall) this.fallbackHall.visible = false;
+    } catch (error) {
+      console.warn("External factory hall unavailable; using built-in fallback.", error);
+    }
+
+    // CC0 industrial worker by Mint. Static mentor figure, normalized to 1.80 m.
+    try {
+      const worker = await loader.loadAsync("https://cdn.mint.gg/owned-artifacts/85fceb78f30f3ec86fb6c2596d733cc5a840ecd98771872600dc1bb584a263e9");
+      const model = worker.scene;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const height = bounds.getSize(new THREE.Vector3()).y;
+      model.scale.setScalar(1.8 / height);
+      const scaledBounds = new THREE.Box3().setFromObject(model);
+      model.position.y -= scaledBounds.min.y;
+      model.position.set(-4.8, model.position.y, 11.5);
+      model.rotation.y = -0.5;
+      model.traverse(object => {
+        if (object instanceof THREE.Mesh) object.castShadow = true;
+      });
+      this.scene.add(model);
+      if (this.fallbackMentor) this.fallbackMentor.visible = false;
+    } catch (error) {
+      console.warn("External mentor model unavailable; using built-in fallback.", error);
+    }
+
+    // CC0 motor asset by Mint. The pump remains the simulator's representative BB5 geometry;
+    // this imported motor replaces only the simplified driver mesh.
+    try {
+      const motorAsset = await loader.loadAsync("https://cdn.mint.gg/owned-artifacts/3ce45967c01bfeb56b8a2ba29edc9f17bbe6df62f0026a142a6bfe3cb500f574");
+      this.motorAnchors.forEach((anchor, index) => {
+        const model = motorAsset.scene.clone(true);
+        model.scale.setScalar(1);
+        model.rotation.y = 0;
+        model.position.set(0, -0.52, -0.92);
+        model.traverse(object => {
+          if (object instanceof THREE.Mesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+          }
+        });
+        anchor.add(model);
+        if (index === 0) {
+          const component = this.componentGroups.get("motor");
+          if (component && component !== anchor) component.add(model);
+        }
+      });
+    } catch (error) {
+      console.warn("External motor model unavailable; keeping representative driver geometry.", error);
+    }
   }
 
   private buildFirstPersonArms(): void {
