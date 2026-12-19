@@ -1,19 +1,23 @@
 # Validation Strategy
 
-## Validation status — release 0.2.0
+## Validation status — release 0.2.1
 
 ### Training baseline
-The 0.1.0 baseline passed TypeScript validation, domain regression tests, production build and a Chromium browser smoke test. The browser test verified WebGL canvas creation and the full eight-action isolation sequence with zero uncaught page errors.
+The 0.1.0 baseline passed TypeScript validation, domain regression tests, production build and Chromium browser smoke testing. The browser test verified WebGL canvas creation and the full eight-action isolation sequence with zero uncaught page errors.
 
-### Technician extension
-The 0.2.0 Technician diagnostic extension is committed. Its validation run is pending. The intended regression coverage includes:
-- Diagnostic checks blocked until the maintenance state is INSPECTED.
-- Required evidence checks must be completed before diagnosis.
-- Corrective action is blocked until a supported diagnosis is confirmed.
-- Unsupported actions do not complete the case.
-- Correct corrective-action selection completes the case.
-- Reset clears diagnostic evidence, diagnosis and completion state.
-- Browser end-to-end execution covers the complete isolation and diagnostic case.
+### Technician diagnostic engine
+The 0.2.0 implementation passed TypeScript validation, domain regression tests, production build and Chromium end-to-end testing for the lubrication-distress case.
+
+### Second Technician case
+The 0.2.1 implementation adds a second case for coupling misalignment and a case selector. Validation covers:
+- Case catalog IDs and internal references.
+- Required diagnostic evidence before hypothesis selection.
+- Case-specific hypothesis and corrective-action IDs.
+- Browser case selection and reset of the maintenance session.
+- Complete isolation, diagnostic evidence, root-cause selection and corrective-action decision for both cases.
+- Zero uncaught browser page errors during both end-to-end paths.
+
+The 0.2.1 GitHub Actions run is pending. Do not treat the second case as validated until that run completes successfully.
 
 Browser validation is limited to headless Chromium and does not validate visual fidelity across physical devices, detailed 3D geometry, or engineering correctness beyond the explicitly bounded scenario evidence.
 
