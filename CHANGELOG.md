@@ -3,8 +3,8 @@
 ## 0.1.0 — Initial browser vertical slice
 - Added a TypeScript/Vite application foundation.
 - Added renderer-independent equipment configuration and state-transition engine.
-- Added a mandatory isolation sequence with safety gates and event history.
-- Added a Three.js representative WNC-family visualisation with component selection and exploded view.
+- Added a mandatory isolation sequence covering electrical and process isolation, depressurisation, draining and zero-energy verification.
+- Added a Three.js representative WNC-family visualisation with horizontal shaft-axis schematic geometry, component selection and exploded view.
 - Added the first Training scenario and automated state-engine tests.
 - Updated architecture, application boundary, validation status and local run instructions.
 
