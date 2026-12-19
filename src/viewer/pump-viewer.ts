@@ -183,12 +183,6 @@ export class PumpViewer {
 
       // BB5 barrel and driver are shown as one aligned, representative train.
       const barrel = this.cylinder(train, 0.83, 0.83, 3.55, [0, 1.62, -0.95], casing, "z", 48);
-      const barrelGroup = new THREE.Group();
-      barrelGroup.position.set(x, 0, 0);
-      if (index === 0) {
-        barrelGroup.userData.componentId = "barrel";
-        this.componentGroups.set("barrel", barrelGroup);
-      }
       const suction = this.cylinder(train, 0.28, 0.28, 1.25, [-0.92, 1.5, -2.25], steel, "x");
       const discharge = this.cylinder(train, 0.28, 0.28, 1.25, [0.92, 1.76, 0.35], steel, "x");
       if (index === 0) {
@@ -281,10 +275,21 @@ export class PumpViewer {
   }
 
   private registerComponent(id: ComponentId, mesh: THREE.Object3D): void {
+    const parent = mesh.parent;
+    if (!parent) return;
     const group = new THREE.Group();
     group.name = id;
     group.userData.componentId = id;
-    mesh.add(group);
+    group.position.copy(mesh.position);
+    group.rotation.copy(mesh.rotation);
+    group.scale.copy(mesh.scale);
+    group.userData.baseZ = group.position.z;
+    parent.remove(mesh);
+    mesh.position.set(0, 0, 0);
+    mesh.rotation.set(0, 0, 0);
+    mesh.scale.set(1, 1, 1);
+    group.add(mesh);
+    parent.add(group);
     this.componentGroups.set(id, group);
   }
 
@@ -325,7 +330,7 @@ export class PumpViewer {
     }
     this.box(torso, [0.025, 0.72, 0.025], [0, -0.02, 0.19], orangeDark);
 
-    const neck = this.cylinder(root, 0.105, 0.12, 0.2, [0, 1.86, 0], skin);
+    this.cylinder(root, 0.105, 0.12, 0.2, [0, 1.86, 0], skin);
     const head = new THREE.Group();
     head.position.set(0, 2.08, 0);
     root.add(head);
@@ -417,7 +422,7 @@ export class PumpViewer {
     };
     for (const [id, group] of this.componentGroups) {
       const delta = this.exploded ? (offsets[id] ?? 0) : 0;
-      group.position.z = delta;
+      group.position.z = Number(group.userData.baseZ ?? group.position.z) + delta;
     }
   }
 
