@@ -26,7 +26,7 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <section class="viewport-panel">
-      <div class="panel-heading"><div><span class="eyebrow">3D EQUIPMENT VIEW</span><h2>Representative WNC / BB5</h2></div><button id="explode-btn" class="secondary">Exploded view</button></div>
+      <div class="panel-heading"><div><span class="eyebrow">PUMP HOUSE · 3 IDENTICAL TRAINS</span><h2>Industrial pump station</h2></div><button id="explode-btn" class="secondary">Exploded view</button></div>
       <div id="viewer" class="viewer"></div>
       <div class="viewer-foot"><span>Drag to orbit · Scroll to zoom · Select a component</span><span class="model-tag">SIMULATOR ASSUMPTION MODEL</span></div>
       <div class="component-card" id="component-card"><strong>Select a component</strong><p>Component information will appear here.</p></div>
