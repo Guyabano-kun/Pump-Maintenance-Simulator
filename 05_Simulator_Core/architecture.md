@@ -4,61 +4,61 @@
 
 Engineering logic is independent of rendering, browser UI and asset format. The 3D scene displays equipment state; it does not own engineering rules.
 
-## Core components
+## Implemented vertical slice — 0.1.0
 
 ### Equipment Model
-- Stores equipment identity, representative configuration, major components and current state.
-- Marks each important characteristic as confirmed, assumed or unknown.
-- Supports a simplified representative configuration for Training and Technician.
+- src/core/domain.ts
+- Holds the representative WNC-REP-001 family-level configuration and stable component IDs.
+- Each component carries an evidence class: OEM-confirmed family fact, simulator assumption or unknown.
+- Unit tag, stage count and unverified unit-specific attributes remain unknown/null.
 
 ### Equipment State Engine
-- Manages states such as operating, stopped, isolated, safe-to-open, opened, inspected, assembled and ready for commissioning.
-- Enforces mandatory safety transitions and records actions.
+- src/core/state-engine.ts
+- Owns the maintenance state and validates all state transitions.
+- Rejects out-of-sequence actions without mutating state or event history.
+- Emits structured events for accepted transitions.
 
 ### Maintenance Engine
-- Checks task prerequisites, tools, safety gates and allowed work level.
-- Provides simplified task sequences for Training and Technician.
-- Rejects actions outside the scenario scope.
-
-### Failure Engine
-- Connects a limited set of failure modes to symptoms and diagnostic evidence.
-- Keeps symptoms separate from diagnosis.
-- Supports deeper competing hypotheses later for Expert.
-
-### Behaviour Engine
-- Initial release: transparent rule-based behaviour for vibration, temperature, leakage and lubrication condition.
-- Scenario values are illustrative and labelled SIMULATOR-ONLY where they are not OEM data.
-- No claim of CFD, rotor-dynamic or plant-grade predictive accuracy.
+- src/core/maintenance-engine.ts
+- Defines the ordered initial isolation and external-inspection task sequence.
+- The UI presents actions, but the state engine remains the enforcement point.
 
 ### Scenario Engine
-- Loads initial state, defect, available clues, permitted actions and objectives.
-- Produces repeatable sessions.
+- src/scenarios/first-isolation.ts
+- First deterministic Training scenario contract: safe preparation and external inspection.
+- Scenario data is separate from UI rendering.
 
-### Scoring Engine
-- Scores safe work, procedure sequence, inspection, diagnosis, maintenance decision and verification.
-- Critical safety violations cannot be offset by other points.
-- Correct escalation is rewarded.
+### 3D Adapter
+- src/viewer/pump-viewer.ts
+- Three.js owns geometry, camera, picking and exploded-view presentation only.
+- Stable component IDs connect visual objects to the equipment model.
+- No maintenance permissions, safety rules or equipment state transitions are implemented in the viewer.
 
-### Event Log
-- Records actions, state transitions, evidence and outcomes.
+### Browser Application
+- src/main.ts and src/style.css
+- Renders scenario instructions, task sequence, safety boundary, component evidence and event history.
+- Calls the domain engine and reflects its result.
+
+## Core components — planned extensions
+
+- Failure Engine: causal failure modes, symptoms and diagnostic evidence.
+- Behaviour Engine: transparent rule-based vibration, temperature, leakage and lubrication response.
+- Scoring Engine: safety gates, procedural sequence, diagnosis, maintenance decision and verification.
+- Persistence adapter: deterministic session save/load.
+- Instrument model: simulated measurement tools and traceable measurement results.
+
+These components are not yet implemented. They must be added as independent domain modules when their first scenario requires them; do not pre-build unused abstractions.
 
 ## Data flow
 
-User action → validation → safety/precondition checks → state and maintenance update → behaviour update → event log → 3D/UI update → scoring.
+User action → domain validation → safety/precondition checks → state transition → event record → UI/3D refresh.
 
-## Technology
-
-- TypeScript for domain and application logic.
-- Three.js/WebGL for 3D rendering.
-- glTF/GLB for assets.
-- Blender for asset authoring.
-- HTML/CSS for browser UI.
-- Automated tests for state transitions and scenarios.
+The viewer is a downstream presentation adapter and cannot authorize an action.
 
 ## Dependency rule
 
-Core domain packages must not depend on Three.js, DOM or UI components.
+Core domain modules must not import Three.js, DOM, browser APIs or UI components. The viewer and browser application may depend on core domain contracts; the reverse dependency is prohibited.
 
 ## Deferred Expert extension
 
-Expert functionality may add unit-specific configuration packs, detailed dimensional inspection, advanced diagnostics and workshop overhaul procedures. These extend the same engines; they do not require a separate architecture.
+Expert functionality extends the same engines through verified unit-specific configuration packs, dimensional inspection, advanced diagnostics and workshop overhaul procedures. It does not require a separate architecture. Expert release remains blocked by the unit-specific evidence hold points in the equipment configuration and validation strategy.
