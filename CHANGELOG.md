@@ -6,7 +6,7 @@
 - Added a mandatory isolation sequence covering electrical and process isolation, depressurisation, draining and zero-energy verification.
 - Added a Three.js representative WNC-family visualisation with horizontal shaft-axis schematic geometry, component selection and exploded view.
 - Added the first Training scenario and automated state-engine tests.
-- Added GitHub Actions CI for type-checking, regression tests and production build.
+- Added GitHub Actions CI for type-checking, regression tests, production build and Chromium browser smoke tests.
 - Tightened the guard-opening transition to reject repeated execution.
 - Updated architecture, application boundary, validation status and local run instructions.
 
