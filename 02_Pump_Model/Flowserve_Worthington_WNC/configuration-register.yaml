@@ -1,0 +1,42 @@
+equipment_family: Flowserve Worthington WNC
+pump_type: API 610 BB5 multistage diffuser barrel pump
+configuration_id: WNC-REP-001
+configuration_status: representative_family_model_only
+unit_tag: null
+source_document:
+  title: Worthington WNC User Instructions
+  document_number: PCN 87900030
+  revision_or_date: June 2014
+  url: "https://flowserve.co/uploads/20240124/b3615456dc73ecf6d8caf0dc5fb98ba9.pdf?t.download=true"
+evidence_policy:
+  confirmed_family_facts: OEM-CONFIRMED
+  unit_specific_values: UNKNOWN
+  simulator_defaults: SIMULATOR-ASSUMPTION
+configuration:
+  stage_count: null
+  first_stage_type: UNKNOWN
+  radial_bearing_type: UNKNOWN
+  thrust_bearing_type: UNKNOWN
+  mechanical_seal_type: UNKNOWN
+  seal_plan: UNKNOWN
+  coupling_type: UNKNOWN
+  rotation_direction: UNKNOWN
+  materials: UNKNOWN
+  rated_flow: null
+  rated_head: null
+  rated_speed: null
+  design_pressure: null
+  design_temperature: null
+  operating_limits: UNKNOWN
+geometry:
+  contract_cross_section: NOT_RECEIVED
+  general_arrangement: NOT_RECEIVED
+  rotor_assembly: NOT_RECEIVED
+  cad_model: NOT_RECEIVED
+hold_points:
+  - Obtain unit-specific cross-section drawing and GA.
+  - Obtain pump data sheet and BOM.
+  - Confirm bearing and seal configurations.
+  - Obtain seal OEM instructions and auxiliary system drawings.
+  - Obtain dimensional tolerances, fits, clearances and torque values.
+  - Obtain hydraulic curve, factory test and balancing reports.
