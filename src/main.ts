@@ -4,14 +4,15 @@ import { EquipmentStateEngine } from "./core/state-engine";
 import { ISOLATION_TASKS } from "./core/maintenance-engine";
 import { DiagnosticEngine } from "./core/diagnostic-engine";
 import { FIRST_ISOLATION_SCENARIO } from "./scenarios/first-isolation";
-import { BEARING_LUBRICATION_CASE } from "./scenarios/technician-bearing-lubrication";
+import { TECHNICIAN_CASES } from "./scenarios/technician-cases";
 import { PumpViewer } from "./viewer/pump-viewer";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("Application root #app not found");
 
-const engine = new EquipmentStateEngine();
-const diagnosticEngine = new DiagnosticEngine(BEARING_LUBRICATION_CASE);
+let engine = new EquipmentStateEngine();
+let activeCase = TECHNICIAN_CASES[0];
+let diagnosticEngine = new DiagnosticEngine(activeCase);
 let selectedComponent: ComponentId | null = null;
 let diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
 let diagnosticFeedbackClass = "feedback";
@@ -29,12 +30,14 @@ app.innerHTML = `
       <div class="component-card" id="component-card"><strong>Select a component</strong><p>Component information will appear here.</p></div>
     </section>
     <aside class="work-panel">
-      <div class="scenario-head"><span class="eyebrow">ACTIVE SCENARIO · ${FIRST_ISOLATION_SCENARIO.id}</span><h2>${FIRST_ISOLATION_SCENARIO.title}</h2><p>${FIRST_ISOLATION_SCENARIO.objective}</p></div>
+      <div class="scenario-head"><span class="eyebrow">ACTIVE TRAINING SCENARIO · ${FIRST_ISOLATION_SCENARIO.id}</span><h2>${FIRST_ISOLATION_SCENARIO.title}</h2><p>${FIRST_ISOLATION_SCENARIO.objective}</p></div>
       <div class="safety-banner"><strong>Safety boundary</strong><p>This is a learning simulator, not an approved site procedure. Always follow the applicable site isolation and work-control procedures.</p></div>
       <div class="condition-report">
-        <div class="eyebrow">PRE-SHUTDOWN CONDITION REPORT · ${BEARING_LUBRICATION_CASE.id}</div>
-        <strong>${BEARING_LUBRICATION_CASE.title}</strong>
-        ${BEARING_LUBRICATION_CASE.conditionReport.map(item => `<p>${item}</p>`).join("")}
+        <div class="eyebrow">TECHNICIAN CASE SELECTION</div>
+        <select id="case-select" class="case-selector">
+          ${TECHNICIAN_CASES.map(item => `<option value="${item.id}">${item.id} · ${item.title}</option>`).join("")}
+        </select>
+        <div id="condition-report-content"></div>
       </div>
       <div class="section-title"><h3>Maintenance sequence</h3><span id="progress">0 / ${ISOLATION_TASKS.length}</span></div>
       <div id="tasks" class="task-list"></div>
@@ -42,7 +45,7 @@ app.innerHTML = `
       <div id="diagnostics" class="diagnostics" hidden>
         <div class="section-title"><h3>Technician diagnosis</h3><span id="diagnostic-progress">0 / 3 required checks</span></div>
         <p class="diagnostic-note">All observations in this case are simulator-generated. They are not actual WNC measurements or OEM acceptance criteria.</p>
-        <div class="assumption-box"><strong>Scenario configuration assumption</strong><p>${BEARING_LUBRICATION_CASE.configurationAssumptions.join(" ")}</p></div>
+        <div class="assumption-box"><strong>Scenario configuration assumption</strong><p id="case-assumptions"></p></div>
         <div id="diagnostic-checks" class="diagnostic-checks"></div>
         <div class="section-title"><h3>Root-cause assessment</h3></div>
         <div id="diagnostic-hypotheses" class="diagnostic-options"></div>
@@ -80,6 +83,9 @@ const diagnosticActionsSection = document.querySelector<HTMLElement>("#diagnosti
 const diagnosticFeedbackHost = document.querySelector<HTMLElement>("#diagnostic-feedback")!;
 const diagnosticLogHost = document.querySelector<HTMLElement>("#diagnostic-log")!;
 const diagnosticProgress = document.querySelector<HTMLElement>("#diagnostic-progress")!;
+const conditionReportHost = document.querySelector<HTMLElement>("#condition-report-content")!;
+const caseAssumptionsHost = document.querySelector<HTMLElement>("#case-assumptions")!;
+const caseSelector = document.querySelector<HTMLSelectElement>("#case-select")!;
 
 function renderComponent(): void {
   const host = document.querySelector<HTMLElement>("#component-card")!;
@@ -92,13 +98,22 @@ function renderComponent(): void {
   host.innerHTML = `<div class="component-title"><strong>${item.name}</strong><span class="evidence ${item.evidence.toLowerCase()}">${item.evidence.replaceAll("_", " ")}</span></div><p>${item.description}</p>`;
 }
 
+function renderConditionReport(): void {
+  conditionReportHost.innerHTML = `
+    <div class="eyebrow case-id">PRE-SHUTDOWN CONDITION REPORT · ${activeCase.id}</div>
+    <strong>${activeCase.title}</strong>
+    ${activeCase.conditionReport.map(item => `<p>${item}</p>`).join("")}
+  `;
+  caseAssumptionsHost.textContent = activeCase.configurationAssumptions.join(" ");
+}
+
 function renderDiagnostics(): void {
   const performed = new Set(diagnosticEngine.performedCheckIds);
-  const requiredCount = BEARING_LUBRICATION_CASE.requiredCheckIds.length;
-  const completedRequired = BEARING_LUBRICATION_CASE.requiredCheckIds.filter(id => performed.has(id)).length;
+  const requiredCount = activeCase.requiredCheckIds.length;
+  const completedRequired = activeCase.requiredCheckIds.filter(id => performed.has(id)).length;
   diagnosticProgress.textContent = `${completedRequired} / ${requiredCount} required checks`;
 
-  diagnosticChecksHost.innerHTML = BEARING_LUBRICATION_CASE.checks.map(check => {
+  diagnosticChecksHost.innerHTML = activeCase.checks.map(check => {
     const done = performed.has(check.id);
     return `
       <div class="diagnostic-check ${done ? "done" : ""}">
@@ -110,7 +125,7 @@ function renderDiagnostics(): void {
       </div>`;
   }).join("");
 
-  diagnosticHypothesesHost.innerHTML = BEARING_LUBRICATION_CASE.hypotheses.map(hypothesis => `
+  diagnosticHypothesesHost.innerHTML = activeCase.hypotheses.map(hypothesis => `
     <div class="diagnostic-option">
       <strong>${hypothesis.title}</strong>
       <p>${hypothesis.explanation}</p>
@@ -118,7 +133,7 @@ function renderDiagnostics(): void {
     </div>`).join("");
 
   diagnosticActionsSection.hidden = !diagnosticEngine.isDiagnosisConfirmed;
-  diagnosticActionsHost.innerHTML = BEARING_LUBRICATION_CASE.actions.map(action => `
+  diagnosticActionsHost.innerHTML = activeCase.actions.map(action => `
     <div class="diagnostic-option">
       <strong>${action.title}</strong>
       <p>${action.explanation}</p>
@@ -183,15 +198,7 @@ function perform(action: MaintenanceAction): void {
   render();
 }
 
-document.querySelector<HTMLButtonElement>("#explode-btn")!.addEventListener("click", event => {
-  const button = event.currentTarget as HTMLButtonElement;
-  const active = button.dataset.active !== "true";
-  button.dataset.active = String(active);
-  button.textContent = active ? "Reset view" : "Exploded view";
-  viewer.setExploded(active);
-});
-
-document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", () => {
+function resetScenario(): void {
   engine.reset();
   diagnosticEngine.reset();
   diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
@@ -205,6 +212,26 @@ document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click
   explode.dataset.active = "false";
   explode.textContent = "Exploded view";
   render();
+}
+
+caseSelector.addEventListener("change", () => {
+  const nextCase = TECHNICIAN_CASES.find(item => item.id === caseSelector.value);
+  if (!nextCase) return;
+  activeCase = nextCase;
+  diagnosticEngine = new DiagnosticEngine(activeCase);
+  renderConditionReport();
+  resetScenario();
 });
 
+document.querySelector<HTMLButtonElement>("#explode-btn")!.addEventListener("click", event => {
+  const button = event.currentTarget as HTMLButtonElement;
+  const active = button.dataset.active !== "true";
+  button.dataset.active = String(active);
+  button.textContent = active ? "Reset view" : "Exploded view";
+  viewer.setExploded(active);
+});
+
+document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);
+
+renderConditionReport();
 render();
