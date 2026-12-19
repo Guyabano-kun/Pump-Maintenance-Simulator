@@ -560,7 +560,8 @@ export class PumpViewer {
     const moving = input.lengthSq() > 0;
     if (moving) {
       input.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
-      const running = this.keys.has("shift");\n      const moveSpeed = running ? 5.2 : 2.4;\n      const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
+      const running = this.keys.has("shift");
+      const moveSpeed = running ? 5.2 : 2.4;\n      const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
       next.z = THREE.MathUtils.clamp(next.z, this.hallBounds.minZ, this.hallBounds.maxZ);
       // Maintain the left-side access aisle; do not allow walking through the pump plinths.
@@ -568,13 +569,15 @@ export class PumpViewer {
       if (!insideEquipment) this.camera.position.set(next.x, 1.68, next.z);
       this.walkPhase += delta * (running ? 14 : 8.5);
     }
-    const running = this.keys.has("shift");\n    const stride = moving ? Math.sin(this.walkPhase) : 0;
+    const running = this.keys.has("shift");
+    const stride = moving ? Math.sin(this.walkPhase) : 0;
     this.leftHand.position.y = -0.04 + stride * 0.035 + this.actionPulse * 0.12;
     this.rightHand.position.y = -0.04 - stride * 0.035 + this.actionPulse * 0.12;
     this.leftHand.rotation.x = (moving ? Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
     this.rightHand.rotation.x = (moving ? -Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
     this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
-    this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * (running ? 0.035 : 0.018) : 0);\n    this.updateMentorFollow(delta, moving);
+    this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * (running ? 0.035 : 0.018) : 0);
+    this.updateMentorFollow(delta, moving);
   }
 
   private updateMentorFollow(delta: number, playerMoving: boolean): void {
