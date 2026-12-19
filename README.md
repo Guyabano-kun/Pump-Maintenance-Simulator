@@ -1,62 +1,72 @@
 # Interactive Centrifugal Pump Maintenance Simulator
 
-Browser-based industrial maintenance training simulator. The initial reference equipment is the Flowserve Worthington WNC multistage diffuser-type barrel pump (API 610 BB5 family).
+Browser-based industrial maintenance training simulator. The reference equipment family is Flowserve Worthington WNC, a multistage diffuser-type barrel pump in the API 610 BB5 category.
 
-> **Engineering status:** project foundation and evidence register only. This repository does not yet contain an OEM-as-built pump definition, validated 3D geometry, or a validated physical simulation. Do not treat the representative model as a certified replica of a particular installed pump.
+> **Engineering status:** project foundation only. The initial Training and Technician versions may use a clearly labelled representative WNC-family configuration. They are not an exact replica of a particular installed pump and are not a substitute for approved site procedures.
 
 ## Objective
 
-Build a browser-based training environment in which a technician can inspect, isolate, diagnose, disassemble, assess, repair within the permitted maintenance level, reassemble, and commission a centrifugal pump. The simulator must teach technically defensible work practices and show credible consequences of incorrect actions.
+Train users to inspect, isolate, diagnose, perform basic maintenance tasks, assess defects, reassemble, and verify return to service through an interactive browser-based 3D environment.
 
-## Current scope
+## Training levels and fidelity
 
-- Reference equipment: Flowserve Worthington WNC, BB5 multistage diffuser barrel pump family.
-- Training levels: Training, Technician, Expert.
-- Maintenance boundaries: field maintenance, workshop cartridge overhaul, factory/specialist repair.
-- Browser runtime: TypeScript, Three.js/WebGL, glTF/GLB assets.
-- Engineering logic is separated from rendering and user-interface code.
+| Level | Intended scope | Required equipment detail |
+|---|---|---|
+| Training | Guided learning of safe sequence, component recognition, basic inspection and maintenance | Simplified representative pump model; clear hints |
+| Technician | Independent basic inspection, fault diagnosis, routine maintenance, and correct escalation | Representative configuration with a practical set of components, tools, symptoms and failure scenarios |
+| Expert | Advanced diagnosis and overhaul decisions for a defined pump configuration | Unit-specific OEM/as-built data, detailed geometry, controlled dimensions and acceptance criteria |
+
+The first implementation target is **Training + Technician**. Expert-level fidelity is explicitly deferred.
+
+## Simplified initial scope
+
+- One representative WNC/BB5 configuration, with its assumed features clearly identified.
+- A practical set of major components rather than a complete manufacturing-level BOM.
+- Core maintenance sequence: preparation, inspection, isolation, selected disassembly, defect assessment, assembly checks and commissioning.
+- A focused set of common training failure scenarios.
+- Rule-based behaviour for vibration, temperature, leakage and lubrication condition; no claim of plant-grade prediction.
+- Simplified visual geometry sufficient for component recognition and interaction.
+
+Safety-critical actions remain strict at every level. Simplification applies to model detail and diagnostic depth, not to isolation, stored-energy control, stop-work rules, or safe work sequencing.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
 | `01_Engineering_Basis/` | Design basis, evidence classification, standards and OEM references |
-| `02_Pump_Model/` | Equipment family profile, configuration register, component model |
-| `03_Maintenance_Knowledge/` | Workflows, inspection, disassembly, assembly and commissioning |
-| `04_Failure_Knowledge/` | Failure taxonomy and causal diagnostic model |
-| `05_Simulator_Core/` | Domain model and engine boundaries |
-| `06_3D_Engine/` | Rendering, interaction and asset pipeline boundaries |
-| `07_Web_Application/` | Browser application boundary |
-| `08_Scenarios/` | Training scenario definitions |
-| `09_3D_Assets/` | Asset intake and provenance rules |
-| `10_Validation/` | Engineering and software validation gates |
+| `02_Pump_Model/` | Equipment family profile and representative configuration |
+| `03_Maintenance_Knowledge/` | Maintenance workflow |
+| `04_Failure_Knowledge/` | Failure taxonomy and causal model |
+| `05_Simulator_Core/` | Domain and engineering engine boundaries |
+| `06_3D_Engine/` | Rendering, interaction and asset pipeline |
+| `07_Web_Application/` | Browser application |
+| `08_Scenarios/` | Training scenarios |
+| `09_3D_Assets/` | 3D asset register |
+| `10_Validation/` | Engineering and software validation |
 | `11_Release/` | Release controls |
 
-## Non-negotiable engineering rules
+## Engineering rules
 
-1. Never invent equipment-specific geometry, materials, fits, clearances, torques, bearing arrangements, seal configuration, operating limits, or failure rates.
-2. Separate confirmed OEM data, standards-derived requirements, industry references, simulator assumptions, and unknowns.
-3. Keep the as-built design basis separate from current best-practice references.
-4. A WNC family description is not a unique pump configuration. The contract cross-section drawing and associated purchase-order documents govern the specific unit.
-5. Mechanical-seal details must come from the seal OEM documentation for the selected seal.
-6. The 3D layer visualizes state; it does not own engineering rules.
-7. Every maintenance action must be gated by equipment state, procedure preconditions, hazards, tools, and verification criteria.
-8. No simulated repair shall imply that a task is field-permissible if the OEM requires specialist facilities.
-9. Every scenario must have deterministic expected outcomes and regression tests.
-10. No release is accepted without engineering review and validation evidence.
+1. Clearly distinguish OEM facts, industry references, simulator assumptions and unknowns.
+2. Never present assumed geometry or values as actual WNC unit data.
+3. Do not invent real-world torque, clearance, fit, seal-setting or vibration acceptance limits.
+4. Simplified illustrative values may be used only as scenario parameters, visibly labelled as simulator-only.
+5. Keep engineering logic separate from the 3D renderer and UI.
+6. Safety gates cannot be bypassed for convenience or scoring.
+7. Escalation to workshop/OEM level is a valid and sometimes required outcome.
+8. Scenarios must be repeatable and regression-tested.
 
 ## Current evidence status
 
-- Public Flowserve WNC User Instructions, PCN 87900030, June 2014: identified as the primary public OEM reference.
-- The manual states that the pump cross-section drawing is issued with the Purchase Order. That contract drawing has not been obtained.
-- Exact WNC configuration remains **unconfirmed**.
-- Standards editions are recorded in `01_Engineering_Basis/Standards/standards-register.md`; verify against licensed copies before detailed compliance claims.
-- No validated CAD model or exact-unit 3D geometry is currently included.
+- Primary public OEM reference: Flowserve Worthington WNC User Instructions, PCN 87900030, June 2014.
+- The exact contract cross-section drawing and unit-specific documents have not been obtained.
+- The representative configuration is therefore suitable for Training and Technician learning only.
+- Expert mode remains blocked until the required unit-specific evidence is available.
 
-## Getting started
+## Technology direction
 
-This repository currently establishes the engineering and software foundation. Application implementation starts only after the representative configuration is explicitly bounded and the first training workflow is approved. The initial browser application must be runnable without proprietary desktop software.
+TypeScript, Three.js/WebGL, glTF/GLB assets, Blender for asset authoring, and browser-native HTML/CSS.
 
 ## Source of truth
 
-The repository is the controlled project record. Changes to equipment facts, engineering rules, failure logic, and scenario acceptance criteria must be traceable to evidence or explicitly labelled assumptions.
+This repository is the controlled project record. Equipment facts, assumptions, engineering rules and scenario acceptance criteria must remain traceable.
