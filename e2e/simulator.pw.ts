@@ -33,7 +33,9 @@ test("browser runs the 3D simulator, isolation sequence and lubrication diagnost
   for (const check of ["oil-level", "bearing-temperature", "vibration"]) {
     await page.locator(`[data-check="${check}"]`).click();
   }
+  await expect(page.locator("#diagnostic-hypotheses")).not.toContainText("The low indicated oil level");
   await page.locator('[data-hypothesis="insufficient-lubrication"]').click();
+  await expect(page.locator("#diagnostic-feedback")).toContainText("low indicated oil level");
   await expect(page.locator("#diagnostic-actions-section")).toBeVisible();
   await page.locator('[data-action-choice="controlled-lubrication-correction"]').click();
   await expect(page.locator("#diagnostic-feedback")).toContainText("Technician case completed");
@@ -53,7 +55,9 @@ test("Technician can select and complete the coupling-misalignment case", async 
   for (const check of ["laser-alignment", "vibration", "bearing-temperature"]) {
     await page.locator(`[data-check="${check}"]`).click();
   }
+  await expect(page.locator("#diagnostic-hypotheses")).not.toContainText("The simulated alignment check");
   await page.locator('[data-hypothesis="coupling-misalignment"]').click();
+  await expect(page.locator("#diagnostic-feedback")).toContainText("alignment check is outside");
   await page.locator('[data-action-choice="controlled-alignment-correction"]').click();
   await expect(page.locator("#diagnostic-feedback")).toContainText("Technician case completed");
   await expect(page.locator("#diagnostic-log .event")).toHaveCount(5);
