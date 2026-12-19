@@ -33,6 +33,8 @@ For Training and Technician, source references may point to the representative m
 
 Technician diagnostic cases must:
 - Require a completed safe-state and inspection workflow before diagnostic checks.
+- Preserve the operating-state context of evidence: vibration and operating-temperature readings must be recorded while running and reviewed as historical data after isolation; do not imply live running measurements on isolated equipment.
+- Permit shaft-alignment checks only after isolation and under an approved safe manual-rotation method; never imply energising or jogging the driver for alignment.
 - Separate observed evidence from hypotheses and confirmed causes.
 - Include competing hypotheses and evidence that discriminates between them.
 - Distinguish the identified failure mechanism from any unresolved underlying cause.
