@@ -21,6 +21,7 @@ export class PumpViewer {
   private readonly rightHand = new THREE.Group();
   private walkPhase = 0;
   private actionPulse = 0;
+  private lastFrameTime = 0;
   private readonly hallBounds = { minX: -11.5, maxX: 11.5, minZ: -21.5, maxZ: 21.5 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
@@ -33,7 +34,7 @@ export class PumpViewer {
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void) {
     this.onSelect = onSelect;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -50,7 +51,7 @@ export class PumpViewer {
     const daylight = new THREE.DirectionalLight(0xffedcf, 3.2);
     daylight.position.set(-7, 12, -8);
     daylight.castShadow = true;
-    daylight.shadow.mapSize.set(2048, 2048);
+    daylight.shadow.mapSize.set(1024, 1024);
     daylight.shadow.camera.left = -14;
     daylight.shadow.camera.right = 14;
     daylight.shadow.camera.top = 14;
@@ -163,7 +164,7 @@ export class PumpViewer {
     sun.position.set(-9, 8, 2);
     sun.target.position.set(1.5, 0, -1);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     environment.add(sun, sun.target);
     this.scene.add(environment);
     return environment;
@@ -583,8 +584,10 @@ export class PumpViewer {
     this.renderer.setSize(width, height);
   };
 
-  private animate = (): void => {
+  private animate = (time = 0): void => {
     requestAnimationFrame(this.animate);
+    if (time - this.lastFrameTime < 33) return;
+    this.lastFrameTime = time;
     const delta = Math.min(this.clock.getDelta(), 0.05);
     this.updatePlayer(delta);
     this.renderer.render(this.scene, this.camera);
