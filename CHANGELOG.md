@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Technician assessment scoring
+- Added renderer-independent Scoring Engine with a transparent 100-point rubric: isolation sequence (30), required evidence (30), root-cause assessment (20) and corrective-action decision (20).
+- Scoring uses the first submitted diagnosis and action; repeated attempts cannot erase an initial incorrect decision.
+- Added a post-completion scorecard with criterion-level rationale and an explicit limitation that recorded simulator transitions do not verify actual site LOTO or zero-energy conditions.
+- Added unit tests for full marks, first-attempt penalties, partial evidence and invalid maintenance-history order.
+- Integrated the scorecard into the browser UI and added a Chromium assertion for a 100-point completed case.
+
+
 ## 0.2.2 — Third Technician diagnostic case
 - Added WNC-TEC-003 for external leakage localised to the mechanical-seal area.
 - Added evidence checks for leak localisation, pre-shutdown leakage history and adjacent external joints.
