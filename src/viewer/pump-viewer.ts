@@ -118,7 +118,6 @@ export class PumpViewer {
     const roof = this.standard("#c6cccb", 0.22, 0.72);
     const steel = this.standard("#66737a", 0.72, 0.42);
     const glass = new THREE.MeshStandardMaterial({ color: "#b9d9e5", metalness: 0.12, roughness: 0.18, transparent: true, opacity: 0.42 });
-    const green = this.standard("#145d3c", 0.58, 0.32);
     this.box(environment, [14, 0.22, 20], [0, -0.11, 0], floor, false);
     // Side walls with large daylight windows on the left and service panels on the right.
     this.box(environment, [0.22, 5.8, 20], [-7, 2.9, 0], wall, false);
@@ -368,6 +367,7 @@ export class PumpViewer {
     mentor.position.set(-0.8, 0, -2.1);
     mentor.rotation.y = Math.PI * 0.88;
     this.scene.add(mentor);
+    return mentor;
   }
 
   private async loadReferenceAssets(): Promise<void> {
@@ -423,7 +423,7 @@ export class PumpViewer {
     // this imported motor replaces only the simplified driver mesh.
     try {
       const motorAsset = await loader.loadAsync("https://cdn.mint.gg/owned-artifacts/3ce45967c01bfeb56b8a2ba29edc9f17bbe6df62f0026a142a6bfe3cb500f574");
-      this.motorAnchors.forEach((anchor, index) => {
+      this.motorAnchors.forEach(anchor => {
         const model = motorAsset.scene.clone(true);
         const bounds = new THREE.Box3().setFromObject(model);
         const center = bounds.getCenter(new THREE.Vector3());
