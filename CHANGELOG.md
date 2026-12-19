@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — Second Technician diagnostic case
+- Added WNC-TEC-002 for pump-to-driver coupling misalignment.
+- Added a Technician case selector backed by a shared case catalog and generic Diagnostic Engine.
+- Added laser shaft-alignment evidence with explicit simulator-only target; no actual coupling tolerance is claimed.
+- Added catalog integrity tests and a second Chromium end-to-end path.
+- Case switching resets the maintenance and diagnostic session to prevent evidence carry-over.
+
 ## 0.2.0 — First Technician diagnostic case
 - Added a renderer-independent Diagnostic Engine with safe-state gates, required-evidence checks, hypothesis assessment and corrective-action decision.
 - Added Technician scenario WNC-TEC-001 for bearing lubrication distress, with explicit simulator-only configuration assumptions and observations.
