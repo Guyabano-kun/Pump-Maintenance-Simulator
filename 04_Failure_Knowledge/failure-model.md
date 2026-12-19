@@ -22,9 +22,13 @@ Every failure record must preserve the causal chain:
 
 This is an initial engineering taxonomy, not a statement of observed WNC failure frequency or probability.
 
-## Implemented Technician case — lubrication distress
+## Implemented Technician cases
 
-Scenario `WNC-TEC-001` models a representative oil-lubricated bearing-housing arrangement as an explicit simulator-only assumption. The case uses low indicated oil level, elevated bearing-housing temperature and increased vibration relative to the scenario baseline as corroborating evidence for insufficient lubrication. Absence of visible external leakage is additional negative evidence only; it does not prove where the lubricant went. The underlying cause of the low level remains unresolved and must be investigated. No numerical OEM limits, lubricant grade, fill quantity or bearing-specific acceptance criteria are asserted.
+### WNC-TEC-001 — lubrication distress
+This case models a representative oil-lubricated bearing-housing arrangement as an explicit simulator-only assumption. Low indicated oil level, elevated bearing-housing temperature and increased vibration relative to the scenario baseline are corroborating evidence for insufficient lubrication. Absence of visible external leakage is additional negative evidence only; it does not prove where the lubricant went. The underlying cause of the low level remains unresolved and must be investigated. No numerical OEM limits, lubricant grade, fill quantity or bearing-specific acceptance criteria are asserted.
+
+### WNC-TEC-002 — coupling misalignment
+This case models a generic flexible coupling and accessible laser-alignment measurement points as explicit simulator-only assumptions. A simulated alignment result outside the scenario target, combined with an increased axial vibration component and bearing temperatures near baseline, supports the misalignment hypothesis. The scenario target is not an OEM tolerance. Actual coupling type, alignment criteria, soft-foot condition, baseplate condition and pipe strain remain unverified and must be checked against the applicable unit documentation and site procedure.
 
 ## Root-cause discipline
 
