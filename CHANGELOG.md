@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — First Technician diagnostic case
+- Added a renderer-independent Diagnostic Engine with safe-state gates, required-evidence checks, hypothesis assessment and corrective-action decision.
+- Added Technician scenario WNC-TEC-001 for bearing lubrication distress, with explicit simulator-only configuration assumptions and observations.
+- Added diagnostic regression tests and extended the Chromium end-to-end flow through the Technician case.
+- Kept the underlying cause of lubricant loss unresolved; no OEM lubricant grade, quantity or numerical acceptance limit is invented.
+
 ## 0.1.0 — Initial browser vertical slice
 - Added a TypeScript/Vite application foundation.
 - Added renderer-independent equipment configuration and state-transition engine.
