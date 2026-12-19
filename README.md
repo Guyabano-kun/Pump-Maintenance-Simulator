@@ -2,7 +2,7 @@
 
 Browser-based industrial maintenance training simulator. The reference equipment family is Flowserve Worthington WNC, a multistage diffuser-type barrel pump in the API 610 BB5 category.
 
-> **Engineering status:** project foundation only. The initial Training and Technician versions may use a clearly labelled representative WNC-family configuration. They are not an exact replica of a particular installed pump and are not a substitute for approved site procedures.
+> **Engineering status:** executable prototype, release 0.1.0. The current browser vertical slice implements the first Training isolation scenario using representative family-level geometry. It is not an exact replica of a specific installed pump and is not an approved work procedure.
 
 ## Objective
 
@@ -16,56 +16,77 @@ Train users to inspect, isolate, diagnose, perform basic maintenance tasks, asse
 | Technician | Independent basic inspection, fault diagnosis, routine maintenance, and correct escalation | Representative configuration with a practical set of components, tools, symptoms and failure scenarios |
 | Expert | Advanced diagnosis and overhaul decisions for a defined pump configuration | Unit-specific OEM/as-built data, detailed geometry, controlled dimensions and acceptance criteria |
 
-The first implementation target is **Training + Technician**. Expert-level fidelity is explicitly deferred.
+The first implementation target is **Training + Technician**. Expert-level fidelity is deferred, but the architecture is designed to extend the same domain engines and equipment model rather than introduce a separate simulator.
 
-## Simplified initial scope
+## Current executable scope — 0.1.0
 
-- One representative WNC/BB5 configuration, with its assumed features clearly identified.
-- A practical set of major components rather than a complete manufacturing-level BOM.
-- Core maintenance sequence: preparation, inspection, isolation, selected disassembly, defect assessment, assembly checks and commissioning.
-- A focused set of common training failure scenarios.
-- Rule-based behaviour for vibration, temperature, leakage and lubrication condition; no claim of plant-grade prediction.
-- Simplified visual geometry sufficient for component recognition and interaction.
+- TypeScript + Vite browser application.
+- Renderer-independent representative equipment configuration (WNC-REP-001).
+- Three.js 3D viewport with orbit/zoom, component selection and exploded-view toggle.
+- Mandatory ordered isolation sequence: stop, electrical isolation, depressurise, drain, verify zero energy, open access, inspect.
+- State-transition rejection for actions attempted out of sequence.
+- Append-only in-session event history and resettable scenario.
+- Initial automated tests for safety gates and state transitions.
+- Explicit evidence labels: OEM-confirmed family facts, simulator assumptions and unknown unit-specific data.
 
-Safety-critical actions remain strict at every level. Simplification applies to model detail and diagnostic depth, not to isolation, stored-energy control, stop-work rules, or safe work sequencing.
+The current visual model is deliberately schematic. It is not dimensionally accurate, does not encode a confirmed bearing/seal arrangement or stage count, and must not be used for maintenance planning.
+
+## Safety and engineering boundaries
+
+1. Clearly distinguish OEM facts, industry references, simulator assumptions and unknowns.
+2. Never present assumed geometry or values as actual WNC unit data.
+3. Do not invent real-world torque, clearance, fit, seal-setting or vibration acceptance limits.
+4. Safety gates cannot be bypassed for convenience or scoring.
+5. Actual site isolation, LOTO, depressurisation, draining and zero-energy verification remain governed by approved site procedures.
+6. Correct escalation to workshop/OEM level is a valid outcome.
+7. Core engineering logic must not depend on Three.js, DOM or UI.
+8. Scenarios must be repeatable and regression-tested.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
-| `01_Engineering_Basis/` | Design basis, evidence classification, standards and OEM references |
-| `02_Pump_Model/` | Equipment family profile and representative configuration |
-| `03_Maintenance_Knowledge/` | Maintenance workflow |
-| `04_Failure_Knowledge/` | Failure taxonomy and causal model |
-| `05_Simulator_Core/` | Domain and engineering engine boundaries |
-| `06_3D_Engine/` | Rendering, interaction and asset pipeline |
-| `07_Web_Application/` | Browser application |
-| `08_Scenarios/` | Training scenarios |
-| `09_3D_Assets/` | 3D asset register |
-| `10_Validation/` | Engineering and software validation |
-| `11_Release/` | Release controls |
+| 01_Engineering_Basis/ | Design basis, evidence classification, standards and OEM references |
+| 02_Pump_Model/ | Equipment family profile and representative configuration |
+| 03_Maintenance_Knowledge/ | Maintenance workflow |
+| 04_Failure_Knowledge/ | Failure taxonomy and causal model |
+| 05_Simulator_Core/ | Domain and engineering engine boundaries |
+| 06_3D_Engine/ | Rendering, interaction and asset pipeline |
+| 07_Web_Application/ | Browser application |
+| 08_Scenarios/ | Training scenarios |
+| 09_3D_Assets/ | 3D asset register |
+| 10_Validation/ | Engineering and software validation |
+| 11_Release/ | Release controls |
+| src/core/ | Executable renderer-independent domain model and state engine |
+| src/viewer/ | Three.js visualisation adapter |
+| src/scenarios/ | Executable scenario data |
+| tests/ | Automated domain tests |
 
-## Engineering rules
+## Run locally
 
-1. Clearly distinguish OEM facts, industry references, simulator assumptions and unknowns.
-2. Never present assumed geometry or values as actual WNC unit data.
-3. Do not invent real-world torque, clearance, fit, seal-setting or vibration acceptance limits.
-4. Simplified illustrative values may be used only as scenario parameters, visibly labelled as simulator-only.
-5. Keep engineering logic separate from the 3D renderer and UI.
-6. Safety gates cannot be bypassed for convenience or scoring.
-7. Escalation to workshop/OEM level is a valid and sometimes required outcome.
-8. Scenarios must be repeatable and regression-tested.
+Requirements: Node.js 20.19+ or 22.12+.
 
-## Current evidence status
+    npm install
+    npm run dev
 
-- Primary public OEM reference: Flowserve Worthington WNC User Instructions, PCN 87900030, June 2014.
-- The exact contract cross-section drawing and unit-specific documents have not been obtained.
-- The representative configuration is therefore suitable for Training and Technician learning only.
-- Expert mode remains blocked until the required unit-specific evidence is available.
+Validation commands:
 
-## Technology direction
+    npm run check
+    npm test
+    npm run build
 
-TypeScript, Three.js/WebGL, glTF/GLB assets, Blender for asset authoring, and browser-native HTML/CSS.
+## Expert extension path
+
+Expert capability can be developed incrementally on the existing architecture:
+
+- Replace representative configuration values with a verified pump-tag configuration pack.
+- Load drawing-derived component geometry while preserving stable component IDs.
+- Add dimensional inspection records with source, tolerance, measurement method and uncertainty.
+- Add bearing and mechanical-seal configuration-specific procedures.
+- Add advanced diagnostic hypotheses and evidence weighting.
+- Add workshop/factory repair workflows and independent acceptance checks.
+
+Expert release remains blocked until the applicable unit-specific OEM/as-built evidence and specialist validation are available. New Expert functionality must not silently reinterpret representative Training data as actual equipment data.
 
 ## Source of truth
 
