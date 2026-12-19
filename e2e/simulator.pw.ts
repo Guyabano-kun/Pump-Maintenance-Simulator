@@ -39,6 +39,9 @@ test("browser runs the 3D simulator, isolation sequence and lubrication diagnost
   await expect(page.locator("#diagnostic-actions-section")).toBeVisible();
   await page.locator('[data-action-choice="controlled-lubrication-correction"]').click();
   await expect(page.locator("#diagnostic-feedback")).toContainText("Technician case completed");
+  await expect(page.locator("#assessment-scorecard")).toBeVisible();
+  await expect(page.locator("#assessment-scorecard .score-total strong")).toHaveText("100");
+  await expect(page.locator("#assessment-scorecard")).toContainText("EXCELLENT");
   await expect(page.locator("#diagnostic-log .event")).toHaveCount(5);
   expect(pageErrors).toEqual([]);
 });
