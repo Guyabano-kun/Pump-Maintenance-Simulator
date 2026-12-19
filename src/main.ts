@@ -44,7 +44,7 @@ app.innerHTML = `
       <div id="feedback" class="feedback" aria-live="polite">Start by stopping the pump.</div>
       <div id="diagnostics" class="diagnostics" hidden>
         <div class="section-title"><h3>Technician diagnosis</h3><span id="diagnostic-progress">0 / 3 required checks</span></div>
-        <p class="diagnostic-note">All observations in this case are simulator-generated. They are not actual WNC measurements or OEM acceptance criteria.</p>
+        <p class="diagnostic-note">All observations in this case are simulator-generated. They are not actual WNC measurements or OEM acceptance criteria. Select a hypothesis and action; feedback then explains the evidence and decision.</p>
         <div class="assumption-box"><strong>Scenario configuration assumption</strong><p id="case-assumptions"></p></div>
         <div id="diagnostic-checks" class="diagnostic-checks"></div>
         <div class="section-title"><h3>Root-cause assessment</h3></div>
@@ -128,7 +128,7 @@ function renderDiagnostics(): void {
   diagnosticHypothesesHost.innerHTML = activeCase.hypotheses.map(hypothesis => `
     <div class="diagnostic-option">
       <strong>${hypothesis.title}</strong>
-      <p>${hypothesis.explanation}</p>
+      
       <button class="task-action" data-hypothesis="${hypothesis.id}" ${!diagnosticEngine.isDiagnosisReady || diagnosticEngine.isDiagnosisConfirmed ? "disabled" : ""}>Select hypothesis</button>
     </div>`).join("");
 
@@ -136,7 +136,7 @@ function renderDiagnostics(): void {
   diagnosticActionsHost.innerHTML = activeCase.actions.map(action => `
     <div class="diagnostic-option">
       <strong>${action.title}</strong>
-      <p>${action.explanation}</p>
+      
       <button class="task-action" data-action-choice="${action.id}" ${diagnosticEngine.completed ? "disabled" : ""}>Select action</button>
     </div>`).join("");
 
