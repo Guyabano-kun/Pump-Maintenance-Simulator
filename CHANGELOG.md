@@ -7,6 +7,7 @@
 - Clarified that vibration/operating-temperature readings are pre-shutdown records and alignment checks require isolation plus an approved manual shaft-rotation method.
 - Added catalog integrity tests and a second Chromium end-to-end path.
 - Case switching resets the maintenance and diagnostic session to prevent evidence carry-over.
+- Moved diagnostic rationales to post-selection feedback so Technician choices are not pre-cued by the interface.
 
 ## 0.2.0 — First Technician diagnostic case
 - Added a renderer-independent Diagnostic Engine with safe-state gates, required-evidence checks, hypothesis assessment and corrective-action decision.
