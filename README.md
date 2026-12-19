@@ -2,7 +2,7 @@
 
 Browser-based industrial maintenance training simulator. The reference equipment family is Flowserve Worthington WNC, a multistage diffuser-type barrel pump in the API 610 BB5 category.
 
-> **Engineering status:** executable prototype, release 0.1.0. The current browser vertical slice implements the first Training isolation scenario using representative family-level geometry. It is not an exact replica of a specific installed pump and is not an approved work procedure.
+> **Engineering status:** release 0.2.0. The application contains a Training isolation workflow and a first Technician diagnostic case using representative family-level equipment data. It is not an exact replica of a specific installed pump and is not an approved work procedure.
 
 ## Objective
 
@@ -18,18 +18,23 @@ Train users to inspect, isolate, diagnose, perform basic maintenance tasks, asse
 
 The first implementation target is **Training + Technician**. Expert-level fidelity is deferred, but the architecture is designed to extend the same domain engines and equipment model rather than introduce a separate simulator.
 
-## Current executable scope — 0.1.0
+## Current executable scope — 0.2.0
 
 - TypeScript + Vite browser application.
 - Renderer-independent representative equipment configuration (WNC-REP-001).
 - Three.js 3D viewport with orbit/zoom, component selection and exploded-view toggle.
 - Ordered safety sequence: stop, electrical isolation, process isolation, depressurise, drain, verify zero energy, open access, inspect.
 - State-transition rejection for actions attempted out of sequence.
-- In-session event history and resettable scenario.
-- Automated tests for key safety gates and state transitions.
-- Explicit evidence labels: OEM-confirmed family facts, simulator assumptions and unknown unit-specific data.
+- In-session maintenance and diagnostic event histories; scenario reset.
+- Technician diagnostic case WNC-TEC-001: bearing lubrication distress.
+- Diagnostic checks using a sight-glass inspection, infrared thermometer and portable vibration meter, with a supplemental leakage inspection.
+- Mandatory evidence collection before diagnosis, competing root-cause hypotheses and controlled corrective-action selection.
+- Automated domain regression tests and Chromium end-to-end browser test.
+- Explicit evidence labels: OEM-confirmed family facts, simulator assumptions, simulator-only observations and unknown unit-specific data.
 
-The current visual model is deliberately schematic. It is not dimensionally accurate, does not encode a confirmed bearing/seal arrangement or stage count, and must not be used for maintenance planning.
+The Technician case assumes an oil-lubricated bearing housing solely for that scenario. It does not confirm the arrangement of any particular WNC pump. No lubricant grade, fill quantity, real-world vibration threshold, temperature limit or bearing acceptance criterion is invented. The underlying cause of the low oil level remains unresolved and is part of the investigation requirement.
+
+The 3D model remains schematic. It is not dimensionally accurate, does not encode a confirmed bearing/seal arrangement or stage count, and must not be used for maintenance planning.
 
 ## Safety and engineering boundaries
 
@@ -53,14 +58,15 @@ The current visual model is deliberately schematic. It is not dimensionally accu
 | 05_Simulator_Core/ | Domain and engineering engine boundaries |
 | 06_3D_Engine/ | Rendering, interaction and asset pipeline |
 | 07_Web_Application/ | Browser application |
-| 08_Scenarios/ | Training scenarios |
+| 08_Scenarios/ | Training and Technician scenarios |
 | 09_3D_Assets/ | 3D asset register |
 | 10_Validation/ | Engineering and software validation |
 | 11_Release/ | Release controls |
-| src/core/ | Executable renderer-independent domain model and state engine |
+| src/core/ | Executable renderer-independent domain, state and diagnostic engines |
 | src/viewer/ | Three.js visualisation adapter |
 | src/scenarios/ | Executable scenario data |
 | tests/ | Automated domain tests |
+| e2e/ | Chromium browser end-to-end tests |
 
 ## Run locally
 
@@ -74,6 +80,7 @@ Validation commands:
     npm run check
     npm test
     npm run build
+    npm run test:e2e
 
 ## Expert extension path
 
