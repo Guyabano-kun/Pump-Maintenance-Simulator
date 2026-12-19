@@ -1,5 +1,14 @@
 # Validation Strategy
 
+## Validation status — release 0.1.0
+
+Implemented automated tests cover:
+- Rejection of guard opening before zero-energy verification.
+- Acceptance of the mandatory ordered isolation sequence.
+- Rejection of depressurisation before electrical isolation.
+
+The tests are defined in tests/state-engine.test.ts. The repository connector was used to publish source files; no Node.js runtime was available in that operation. Therefore TypeScript compilation, npm dependency resolution, Vitest execution and browser rendering remain **NOT RUN** and must not be reported as passed.
+
 ## Validation for initial release — Training and Technician
 
 ### 1. Equipment and evidence
@@ -40,4 +49,4 @@
 
 ## Acceptance rule
 
-Training and Technician can be released with a representative model and bounded rule-based behaviour. Expert cannot be released until its additional evidence and validation requirements are met.
+Training and Technician can be released with a representative model and bounded rule-based behaviour. Expert cannot be released until its additional evidence and validation requirements are met. A successful source upload is not equivalent to a validated software release.
