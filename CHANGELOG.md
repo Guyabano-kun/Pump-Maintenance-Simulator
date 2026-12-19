@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — Third Technician diagnostic case
+- Added WNC-TEC-003 for external leakage localised to the mechanical-seal area.
+- Added evidence checks for leak localisation, pre-shutdown leakage history and adjacent external joints.
+- Explicitly left seal type, API support plan, auxiliary arrangement and internal failure mode unconfirmed; no leakage rate or acceptance limit is invented.
+- Corrective action requires unit-specific seal identification and manufacturer instructions, with escalation to specialist service where required.
+- Added diagnostic regression and Chromium end-to-end coverage for the third case.
+
+
 ## 0.2.1 — Second Technician diagnostic case
 - Added WNC-TEC-002 for pump-to-driver coupling misalignment.
 - Added a Technician case selector backed by a shared case catalog and generic Diagnostic Engine.
