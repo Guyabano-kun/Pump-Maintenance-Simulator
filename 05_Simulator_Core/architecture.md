@@ -2,61 +2,63 @@
 
 ## Architectural rule
 
-Engineering logic is independent of rendering, browser UI, and asset format. The 3D scene is a view of the equipment state, not the owner of equipment truth.
+Engineering logic is independent of rendering, browser UI and asset format. The 3D scene displays equipment state; it does not own engineering rules.
 
-## Logical components
+## Core components
 
 ### Equipment Model
-- Defines equipment identity, configuration, components, interfaces, and evidence metadata.
-- Holds current physical/maintenance state.
-- Rejects configuration values without provenance or explicit assumption labels.
+- Stores equipment identity, representative configuration, major components and current state.
+- Marks each important characteristic as confirmed, assumed or unknown.
+- Supports a simplified representative configuration for Training and Technician.
 
 ### Equipment State Engine
-- Owns state transitions: operating, stopped, isolated, drained/depressurized, opened, inspected, assembled, ready for commissioning, commissioned.
-- Enforces transition preconditions and records action history.
+- Manages states such as operating, stopped, isolated, safe-to-open, opened, inspected, assembled and ready for commissioning.
+- Enforces mandatory safety transitions and records actions.
 
 ### Maintenance Engine
-- Evaluates procedure steps, prerequisites, tools, hazards, hold points, and permitted work level.
-- Prevents out-of-sequence or unauthorized actions.
+- Checks task prerequisites, tools, safety gates and allowed work level.
+- Provides simplified task sequences for Training and Technician.
+- Rejects actions outside the scenario scope.
 
 ### Failure Engine
-- Maps scenario defects and operating conditions to symptoms and diagnostic evidence.
-- Separates latent defect, observable symptom, diagnosis, and confirmed root cause.
+- Connects a limited set of failure modes to symptoms and diagnostic evidence.
+- Keeps symptoms separate from diagnosis.
+- Supports deeper competing hypotheses later for Expert.
 
-### Physics/Behaviour Engine
-- First release: bounded rule-based models with documented assumptions.
-- Candidate domains: operating-point deviation, qualitative vibration response, thermal response, leakage state, lubrication condition, and damage progression.
-- No unsupported CFD, seal-film, rotor-dynamic, or reliability claims.
+### Behaviour Engine
+- Initial release: transparent rule-based behaviour for vibration, temperature, leakage and lubrication condition.
+- Scenario values are illustrative and labelled SIMULATOR-ONLY where they are not OEM data.
+- No claim of CFD, rotor-dynamic or plant-grade predictive accuracy.
 
 ### Scenario Engine
-- Selects initial equipment condition, hidden defect(s), available evidence, constraints, and scenario objectives.
-- Ensures deterministic scenario setup and reproducibility.
+- Loads initial state, defect, available clues, permitted actions and objectives.
+- Produces repeatable sessions.
 
 ### Scoring Engine
-- Scores safety, diagnostic quality, procedural compliance, repair disposition, assembly quality, and commissioning verification.
-- Safety-critical violations must not be offset by speed or points elsewhere.
+- Scores safe work, procedure sequence, inspection, diagnosis, maintenance decision and verification.
+- Critical safety violations cannot be offset by other points.
+- Correct escalation is rewarded.
 
-### Event/Audit Log
-- Records actor action, timestamp, previous state, new state, rule evaluated, evidence, and outcome.
-- Supports replay and assessment.
+### Event Log
+- Records actions, state transitions, evidence and outcomes.
 
 ## Data flow
 
-User action → command validation → safety/precondition checks → maintenance/state engine → engineering behaviour update → event log → 3D/UI rendering → scoring.
+User action → validation → safety/precondition checks → state and maintenance update → behaviour update → event log → 3D/UI update → scoring.
 
-## Initial technology direction
+## Technology
 
 - TypeScript for domain and application logic.
-- Three.js/WebGL for rendering.
-- glTF/GLB for geometry and materials.
-- Blender for authoring/cleanup of 3D assets.
-- HTML/CSS for interface.
-- Automated unit, integration, schema, and scenario regression tests.
+- Three.js/WebGL for 3D rendering.
+- glTF/GLB for assets.
+- Blender for asset authoring.
+- HTML/CSS for browser UI.
+- Automated tests for state transitions and scenarios.
 
 ## Dependency rule
 
-Core domain packages must not import Three.js, DOM, UI components, or browser-specific rendering modules. Adapters may translate core state into scene graph changes.
+Core domain packages must not depend on Three.js, DOM or UI components.
 
-## Extensibility
+## Deferred Expert extension
 
-Equipment-specific definitions should implement reusable interfaces. A future compressor or heat exchanger should reuse workflow, event, scoring, validation, and UI infrastructure where applicable, while retaining its own engineering model.
+Expert functionality may add unit-specific configuration packs, detailed dimensional inspection, advanced diagnostics and workshop overhaul procedures. These extend the same engines; they do not require a separate architecture.
