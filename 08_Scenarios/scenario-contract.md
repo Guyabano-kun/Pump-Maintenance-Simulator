@@ -31,6 +31,14 @@ For Training and Technician, source references may point to the representative m
 - User identifies likely failure mode and decides whether to perform basic maintenance or escalate.
 - Correct escalation is scored positively.
 
+Technician diagnostic cases must:
+- Require a completed safe-state and inspection workflow before diagnostic checks.
+- Separate observed evidence from hypotheses and confirmed causes.
+- Include competing hypotheses and evidence that discriminates between them.
+- Distinguish the identified failure mechanism from any unresolved underlying cause.
+- Prevent corrective-action selection until a diagnosis is supported by the required evidence.
+- Label scenario-generated observations and configuration assumptions explicitly.
+
 ## Expert — deferred
 
 - Specific pump tag and verified OEM/as-built configuration.
