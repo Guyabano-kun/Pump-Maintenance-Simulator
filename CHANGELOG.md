@@ -4,6 +4,7 @@
 - Added WNC-TEC-002 for pump-to-driver coupling misalignment.
 - Added a Technician case selector backed by a shared case catalog and generic Diagnostic Engine.
 - Added laser shaft-alignment evidence with explicit simulator-only target; no actual coupling tolerance is claimed.
+- Clarified that vibration/operating-temperature readings are pre-shutdown records and alignment checks require isolation plus an approved manual shaft-rotation method.
 - Added catalog integrity tests and a second Chromium end-to-end path.
 - Case switching resets the maintenance and diagnostic session to prevent evidence carry-over.
 
