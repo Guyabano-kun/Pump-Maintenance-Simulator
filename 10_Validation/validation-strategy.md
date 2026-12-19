@@ -1,5 +1,16 @@
 # Validation Strategy
 
+## Validation status — release 0.3.0 implementation
+
+The Scoring Engine and browser scorecard are implemented. Automated validation is pending the GitHub Actions run for this commit. The new regression coverage checks the 100-point complete path, first-attempt diagnosis/action penalties, proportional mandatory-evidence scoring and rejection of incomplete or reordered maintenance histories. Chromium coverage checks that a completed Technician case displays the scorecard and expected 100-point result. Do not treat this implementation as validated until the CI run passes.
+
+The rubric is a training assessment, not a safety assurance instrument. Its isolation criterion confirms only the simulator's accepted state-transition history. It cannot verify site LOTO quality, actual absence of hazardous energy, permit compliance or physical work execution. The simulator does not currently persist rejected state-transition attempts, so the score must not be described as proof that no unsafe attempt was made.
+
+## Validation status — release 0.2.2
+
+The 0.2.2 implementation adds the third Technician case for mechanical-seal-area leakage. Its CI run completed successfully (GitHub Actions run 57). TypeScript validation, domain regression tests, production build and Chromium browser tests passed. This confirms software behaviour for the bounded simulator case, not a specific installed seal arrangement or OEM maintenance procedure.
+
+
 ## Validation status — release 0.2.1
 
 ### Training baseline
