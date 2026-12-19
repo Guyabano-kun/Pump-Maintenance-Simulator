@@ -110,8 +110,8 @@ export class DiagnosticEngine {
 
     const correct = hypothesisId === this.diagnosticCase.correctHypothesisId;
     const message = correct
-      ? `Diagnosis supported: ${hypothesis.title}. Select the appropriate corrective action.`
-      : `Diagnosis not supported: ${hypothesis.title}. Reassess the collected evidence and competing hypotheses.`;
+      ? `Diagnosis supported: ${hypothesis.title}. ${hypothesis.explanation} Select the appropriate corrective action.`
+      : `Diagnosis not supported: ${hypothesis.title}. ${hypothesis.explanation} Reassess the collected evidence and competing hypotheses.`;
     if (correct) this.diagnosisConfirmed = true;
     this.record("DIAGNOSIS", hypothesisId, correct, message);
     return { accepted: true, correct, completed: false, message };
@@ -128,8 +128,8 @@ export class DiagnosticEngine {
 
     const correct = actionId === this.diagnosticCase.correctActionId;
     const message = correct
-      ? `Corrective-action plan accepted: ${action.title}. Technician case completed.`
-      : `Action rejected: ${action.title}. It does not adequately control the identified failure mechanism and its risks.`;
+      ? `Corrective-action plan accepted: ${action.title}. ${action.explanation} Technician case completed.`
+      : `Action rejected: ${action.title}. ${action.explanation}`;
     if (correct) this.caseCompleted = true;
     this.record("ACTION", actionId, correct, message);
     return { accepted: true, correct, completed: this.caseCompleted, message };
