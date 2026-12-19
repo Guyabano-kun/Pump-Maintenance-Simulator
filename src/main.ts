@@ -3,6 +3,7 @@ import { REPRESENTATIVE_WNC, type ComponentId, type MaintenanceAction } from "./
 import { EquipmentStateEngine } from "./core/state-engine";
 import { ISOLATION_TASKS } from "./core/maintenance-engine";
 import { DiagnosticEngine } from "./core/diagnostic-engine";
+import { ScoringEngine } from "./core/scoring-engine";
 import { FIRST_ISOLATION_SCENARIO } from "./scenarios/first-isolation";
 import { TECHNICIAN_CASES } from "./scenarios/technician-cases";
 import { PumpViewer } from "./viewer/pump-viewer";
@@ -13,6 +14,7 @@ if (!app) throw new Error("Application root #app not found");
 let engine = new EquipmentStateEngine();
 let activeCase = TECHNICIAN_CASES[0];
 let diagnosticEngine = new DiagnosticEngine(activeCase);
+const scoringEngine = new ScoringEngine();
 let selectedComponent: ComponentId | null = null;
 let diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
 let diagnosticFeedbackClass = "feedback";
@@ -56,6 +58,7 @@ app.innerHTML = `
         <div id="diagnostic-feedback" class="feedback" aria-live="polite"></div>
         <div class="section-title"><h3>Diagnostic event log</h3></div>
         <div id="diagnostic-log" class="event-log">No diagnostic actions recorded.</div>
+        <section id="assessment-scorecard" class="scorecard" hidden aria-live="polite"></section>
       </div>
       <div class="action-row"><button id="reset-btn" class="secondary">Reset scenario</button></div>
       <div class="section-title"><h3>Event log</h3></div>
@@ -82,6 +85,7 @@ const diagnosticActionsHost = document.querySelector<HTMLElement>("#diagnostic-a
 const diagnosticActionsSection = document.querySelector<HTMLElement>("#diagnostic-actions-section")!;
 const diagnosticFeedbackHost = document.querySelector<HTMLElement>("#diagnostic-feedback")!;
 const diagnosticLogHost = document.querySelector<HTMLElement>("#diagnostic-log")!;
+const scorecardHost = document.querySelector<HTMLElement>("#assessment-scorecard")!;
 const diagnosticProgress = document.querySelector<HTMLElement>("#diagnostic-progress")!;
 const conditionReportHost = document.querySelector<HTMLElement>("#condition-report-content")!;
 const caseAssumptionsHost = document.querySelector<HTMLElement>("#case-assumptions")!;
@@ -145,6 +149,27 @@ function renderDiagnostics(): void {
   diagnosticLogHost.innerHTML = diagnosticEngine.history.length
     ? diagnosticEngine.history.map(item => `<div class="event"><span>${item.id}</span><strong>${item.kind}</strong><small>${item.message}</small></div>`).join("")
     : "No diagnostic actions recorded.";
+
+  scorecardHost.hidden = !diagnosticEngine.completed;
+  if (diagnosticEngine.completed) {
+    const assessment = scoringEngine.assess(activeCase, engine.history, diagnosticEngine.history, engine.state);
+    scorecardHost.innerHTML = `
+      <div class="scorecard-heading">
+        <div><div class="eyebrow">TECHNICIAN ASSESSMENT</div><h3>Performance score</h3></div>
+        <div class="score-total"><strong>${assessment.total}</strong><span>/ 100</span></div>
+      </div>
+      <div class="score-rating">${assessment.rating.replaceAll("_", " ")}</div>
+      <div class="score-criteria">
+        ${assessment.criteria.map(item => `
+          <div class="score-criterion">
+            <div><strong>${item.title}</strong><span>${item.earned} / ${item.available}</span></div>
+            <div class="score-track"><span style="width:${item.available ? item.earned / item.available * 100 : 0}%"></span></div>
+            <p>${item.rationale}</p>
+          </div>`).join("")}
+      </div>
+      <p class="score-disclaimer">Training assessment only. Sequence points confirm the recorded simulator transitions; they do not verify site LOTO quality, actual zero-energy conditions or real-world procedural compliance.</p>
+    `;
+  }
 
   diagnosticChecksHost.querySelectorAll<HTMLButtonElement>("[data-check]").forEach(button => {
     button.addEventListener("click", () => {
