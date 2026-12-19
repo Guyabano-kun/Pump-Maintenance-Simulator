@@ -1,79 +1,64 @@
 # Maintenance Workflow Baseline
 
-**Status:** Training workflow architecture; not an executable work instruction. All steps are subject to the actual unit OEM manual, approved site procedure, permits, and competency requirements.
+**Status:** Training workflow, not an executable plant work instruction. Follow the applicable OEM manual, site procedures, permits and competency requirements for real work.
 
-## Gate 0 — Job preparation
-- Confirm pump tag, service, operating status, and applicable documents.
-- Review hazards, work scope, permits, lifting plan, tools, spares, and competency.
-- Confirm whether the task is field, workshop, or specialist scope.
+## 1 — Prepare
+- Identify the pump and task.
+- Review the scenario hazards, required tools and work scope.
+- Understand whether the task is basic field maintenance or requires escalation.
 
-**Pass condition:** correct equipment and approved work package identified.
+## 2 — Inspect
+- Check external condition and visible leakage.
+- Review available vibration and temperature indications.
+- Check lubrication and auxiliary-system status where represented.
+- Record symptoms before selecting a diagnosis.
 
-## Gate 1 — Condition inspection
-- Capture operating symptoms and available trend data.
-- Inspect external condition, leakage, abnormal noise, temperature, vibration, lubrication condition, coupling guard, foundation, and auxiliaries as applicable.
-- Compare only against approved baseline/limits.
+## 3 — Isolate and verify safe state
+- Stop the pump using the approved sequence.
+- Isolate relevant energy and process sources.
+- Apply the applicable site LOTO process.
+- Depressurize, drain, cool and verify safe conditions as required by the scenario.
+- Do not proceed until the safe-state gate is passed.
 
-**Pass condition:** evidence captured; no unsupported diagnosis.
+This gate is mandatory at every training level.
 
-## Gate 2 — Isolation and safe state
-- Stop equipment using approved operating procedure.
-- Isolate electrical, hydraulic, pneumatic, process, and other stored-energy sources as applicable.
-- Apply site LOTO and permit controls.
-- Depressurize, drain, flush, cool, and verify safe condition according to service and procedure.
-- Verify zero-energy state before opening.
+## 4 — Basic disassembly
+- Follow the simplified scenario procedure.
+- Use the correct tools and preserve component identity/orientation.
+- The simulator may omit non-essential fasteners and detailed subassemblies.
+- Stop if the scenario indicates an unknown configuration or a task beyond the permitted level.
 
-**Pass condition:** isolation points and zero-energy verification are recorded.
+## 5 — Inspect and diagnose
+- Identify visible damage or abnormal condition.
+- Use the available basic instruments when required.
+- Distinguish observed evidence from the likely diagnosis.
+- Do not infer a unique root cause from a symptom alone when the scenario requires corroboration.
 
-## Gate 3 — Disassembly
-- Follow the exact OEM sequence for the confirmed configuration.
-- Use approved lifting points and specified tools.
-- Preserve orientation, shims, settings, and traceability.
-- Stop if configuration differs from the controlled model or damage creates an unapproved condition.
+## 6 — Maintenance or escalation
+- Complete only the routine task allowed by the scenario.
+- Select workshop/OEM escalation when specialist tooling, detailed measurement or balancing is required.
+- Correct escalation is an accepted outcome, not a failure.
 
-**Pass condition:** parts identified, protected, and traceable.
+## 7 — Reassemble
+- Follow the scenario's assembly sequence.
+- Check component identity, cleanliness, orientation and completeness.
+- Use only values explicitly provided as valid for that scenario.
+- Any illustrative values must be marked SIMULATOR-ONLY.
 
-## Gate 4 — Inspection and defect assessment
-- Inspect components using methods appropriate to the material and failure mechanism.
-- Record measured values with instrument, calibration status, units, and source acceptance limit.
-- Separate observed evidence from inferred root cause.
-- Disposition each defect as acceptable, repairable under approved scope, or specialist/OEM escalation.
+## 8 — Pre-start and commissioning
+- Check guards, lubrication, seal/auxiliary status and readiness indicators represented in the scenario.
+- Start only after all mandatory checks pass.
+- Review the simulated flow, pressure, vibration, temperature and leakage indications.
+- Confirm stable condition against the scenario's stated criteria.
 
-**Pass condition:** every finding has an evidence-backed disposition.
+## Stop-work conditions
+- Isolation or safe state not verified.
+- Equipment identity mismatch.
+- Damage outside the scenario's permitted repair scope.
+- Missing required tool or competence.
+- Unknown seal/bearing condition where the task depends on it.
+- Any action requiring workshop or specialist capability.
 
-## Gate 5 — Repair disposition
-- Field work only when explicitly permitted.
-- Workshop cartridge overhaul requires suitable fixtures, measurement capability, qualified personnel, and balancing where required.
-- Factory/specialist repair is mandatory when the OEM procedure or defect requires it.
+## Level distinction
 
-**Pass condition:** work level and repair route are approved.
-
-## Gate 6 — Assembly
-- Confirm cleanliness, component identity, orientation, and replacement parts.
-- Use configuration-specific values from controlled documents for fits, clearances, torque, seal setting, and lubrication.
-- Do not use generic or guessed values.
-- Record hold points and independent checks.
-
-**Pass condition:** all assembly checks accepted against the correct source.
-
-## Gate 7 — Pre-commissioning
-- Verify coupling/alignment, lubrication, seal support system, piping readiness, guards, instrumentation, and auxiliaries as applicable.
-- Confirm readiness checklist and authorization.
-
-**Pass condition:** all prerequisites signed off.
-
-## Gate 8 — Commissioning and verification
-- Start and operate only within the approved procedure and operating envelope.
-- Monitor flow, pressure, temperature, vibration, leakage, power/current, and auxiliary parameters as applicable.
-- Compare against unit-specific acceptance criteria and baseline.
-
-**Pass condition:** stable operation and post-maintenance checks accepted.
-
-## Stop-work triggers
-- Equipment identity or configuration mismatch.
-- Missing critical OEM instruction or acceptance limit.
-- Unverified isolation / stored energy.
-- Unapproved damage or repair proposal.
-- Missing special tooling or competence.
-- Unexplained measurement outside acceptance limits.
-- Seal/bearing configuration cannot be positively identified.
+Training provides step-by-step guidance. Technician removes most hints and requires the user to choose inspection/diagnostic actions. Expert-level detailed overhaul is outside this workflow baseline.
