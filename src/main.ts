@@ -27,8 +27,8 @@ app.innerHTML = `
   <main class="layout">
     <section class="viewport-panel">
       <div class="panel-heading"><div><span class="eyebrow">PUMP HOUSE · 4 IDENTICAL TRAINS</span><h2>Industrial pump house · Technician control</h2></div><button id="explode-btn" class="secondary">Exploded view</button></div>
-      <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">CLICK TO ENTER · MOUSE LOOK · WASD / ARROWS MOVE</div></div>
-      <div class="viewer-foot"><span>Click view to capture mouse · Mouse — look around · WASD / arrows — walk · ESC — release mouse</span><span class="model-tag">REFERENCE-BASED INDUSTRIAL PUMP HALL · FIRST PERSON</span></div>
+      <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">CLICK TO ENTER · MOUSE LOOK · WASD / ARROWS MOVE · HOLD SHIFT TO RUN</div></div>
+      <div class="viewer-foot"><span>Click view to capture mouse · Mouse — look around · WASD / arrows — walk · HOLD SHIFT — run · ESC — release mouse</span><span class="model-tag">REFERENCE-BASED INDUSTRIAL PUMP HALL · FIRST PERSON</span></div>
       <div class="component-card" id="component-card"><strong>Select a component</strong><p>Component information will appear here.</p></div>
     </section>
     <aside class="work-panel">
