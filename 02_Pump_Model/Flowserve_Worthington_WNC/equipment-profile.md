@@ -1,42 +1,35 @@
 # Equipment Profile — Worthington WNC Family
 
-**Model status:** Family-level reference profile  
+**Model status:** Representative family-level training model  
 **Specific unit status:** Not defined  
-**Classification:** OEM-CONFIRMED where explicitly supported by the public WNC manual; otherwise UNKNOWN.
+**Intended levels:** Training and Technician  
+**Expert status:** Not supported until unit-specific documents are obtained.
 
 ## Family description
 
-Flowserve Worthington WNC is a multistage diffuser-type barrel pump family in the API 610 BB5 category. The OEM manual describes a cartridge assembly containing the pumping element, seals, and bearings. The cartridge is fitted into a barrel/casing with integral suction and discharge nozzles.
+Flowserve Worthington WNC is a multistage diffuser-type barrel pump family in the API 610 BB5 category. The OEM manual describes a cartridge assembly containing the pumping element, seals and bearings, fitted into a barrel/casing with integral suction and discharge nozzles.
 
-## Configuration variability
+## Initial representative configuration
 
-The OEM manual identifies alternative arrangements, including:
-- Antifriction ball-bearing arrangements.
-- Sleeve radial bearing arrangement with antifriction thrust bearing.
-- Sleeve radial bearing arrangement with tilting-pad thrust bearing.
-- Optional first-stage double-suction arrangement.
+For the first simulator release, use one internally consistent representative configuration. It is acceptable to simplify non-essential details, provided that:
+- The model is clearly labelled representative.
+- No family option is presented as universal.
+- Unknown technical details are not shown as confirmed facts.
+- The simplified arrangement supports the selected Training and Technician tasks.
 
-The exact number of stages, impeller arrangement, seal type, bearing configuration, materials, nozzle orientation, and auxiliary systems are not defined by the family name alone.
+The model should include only major components needed for recognition, inspection, basic fault scenarios and selected maintenance interactions.
 
-## Configuration lock
+## Known configuration variability
 
-A training configuration may be frozen only after:
-1. A specific equipment configuration is selected and clearly labelled representative or unit-specific.
-2. Drawings and data sheet are reconciled.
-3. BOM is reconciled to drawings.
-4. Seal and bearing documents are verified.
-5. All dimensional and operating inputs have source and revision.
-6. Engineering review approves the configuration baseline.
+The OEM manual describes alternatives including antifriction bearings, sleeve radial bearings with different thrust-bearing options, and an optional first-stage double-suction arrangement. Exact stage count, seal type, bearing arrangement, materials and auxiliary systems depend on the purchased configuration.
 
-## Do not assume
+## Do not claim
 
-- Seven stages: a seven-stage example in a parts list is not universal.
-- A specific mechanical seal arrangement or API Plan.
-- A specific bearing design.
-- A specific material or corrosion allowance.
-- Universal clearances, fits, torques, runout, vibration alarm limits, or operating envelope.
-- A specific direction of rotation or coupling arrangement without the applicable drawing.
+- That the representative model is an exact Flowserve WNC replica.
+- That a typical parts-list example defines every WNC.
+- That illustrative values are actual tolerances, clearances, torques or operating limits.
+- That a generic seal or bearing arrangement applies to all units.
 
-## Current simulator representation
+## Configuration register
 
-Until unit-specific documents are supplied, the simulator may show only a clearly marked **representative BB5/WNC-family concept model**. It must not be labelled as an exact Flowserve WNC replica.
+The accompanying YAML register identifies unknown unit-specific data and the assumptions permitted for the initial training model. Expert mode remains unavailable until its configuration is confirmed from OEM/as-built records.
