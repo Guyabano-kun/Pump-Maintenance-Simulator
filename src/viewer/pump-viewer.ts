@@ -55,6 +55,7 @@ export class PumpViewer {
 
     this.buildPumpHouse();
     this.buildPumpTrains();
+    this.buildMentor();
     this.buildFirstPersonArms();
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointer);
     this.renderer.domElement.addEventListener("click", this.requestPointerLock);
@@ -294,6 +295,44 @@ export class PumpViewer {
     group.add(mesh);
     parent.add(group);
     this.componentGroups.set(id, group);
+  }
+
+  private buildMentor(): void {
+    const mentor = new THREE.Group();
+    mentor.name = "Mentor technician";
+    const orange = this.standard("#d96a20", 0.04, 0.78);
+    const dark = this.standard("#33383b", 0.08, 0.86);
+    const reflective = this.standard("#e3e5dc", 0.1, 0.5);
+    const skin = this.standard("#bd896b", 0.02, 0.88);
+    const helmet = this.standard("#e9e9e2", 0.04, 0.42);
+    const boot = this.standard("#34383b", 0.04, 0.88);
+    const capsule = (parent: THREE.Object3D, radius: number, length: number, material: THREE.Material, position: [number,number,number], rotation: [number,number,number] = [0,0,0]) => {
+      const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 6, 12), material);
+      mesh.position.set(...position);
+      mesh.rotation.set(...rotation);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    // Adult human proportions: total height approximately 1.80 m.
+    capsule(mentor, 0.24, 0.52, orange, [0, 1.17, 0]);
+    this.box(mentor, [0.49, 0.07, 0.29], [0, 1.13, 0], reflective);
+    capsule(mentor, 0.085, 0.32, orange, [-0.31, 1.2, 0], [0,0,-0.12]);
+    capsule(mentor, 0.085, 0.32, orange, [0.31, 1.2, 0], [0,0,0.12]);
+    capsule(mentor, 0.075, 0.24, dark, [-0.32, 0.91, 0]);
+    capsule(mentor, 0.075, 0.24, dark, [0.32, 0.91, 0]);
+    this.box(mentor, [0.17, 0.11, 0.28], [-0.32, 0.76, 0.05], boot);
+    this.box(mentor, [0.17, 0.11, 0.28], [0.32, 0.76, 0.05], boot);
+    capsule(mentor, 0.075, 0.32, orange, [-0.29, 1.55, 0], [0,0,0.2]);
+    capsule(mentor, 0.075, 0.32, orange, [0.29, 1.55, 0], [0,0,-0.2]);
+    capsule(mentor, 0.055, 0.11, skin, [-0.34, 1.32, -0.01]);
+    capsule(mentor, 0.055, 0.11, skin, [0.34, 1.32, -0.01]);
+    capsule(mentor, 0.105, 0.14, skin, [0, 1.78, 0]);
+    this.cylinder(mentor, 0.14, 0.14, 0.13, [0, 1.91, 0], helmet, "y", 24);
+    this.cylinder(mentor, 0.19, 0.19, 0.045, [0, 1.88, 0], helmet, "y", 24);
+    mentor.position.set(-0.8, 0, -2.1);
+    mentor.rotation.y = Math.PI * 0.88;
+    this.scene.add(mentor);
   }
 
   private buildFirstPersonArms(): void {
