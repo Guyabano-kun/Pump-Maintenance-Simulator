@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Guyabano-kun/Pump-Maintenance-Simulator/blob/main/04_Failure_Knowledge/failure-mode.schema.json",
+  "title": "Pump Failure Knowledge Record",
+  "type": "object",
+  "required": [
+    "failure_id",
+    "component",
+    "failure_mode",
+    "physical_mechanism",
+    "symptoms",
+    "diagnostics",
+    "root_causes",
+    "corrective_actions",
+    "verification",
+    "evidence_class",
+    "sources"
+  ],
+  "properties": {
+    "failure_id": { "type": "string", "minLength": 1 },
+    "component": { "type": "string", "minLength": 1 },
+    "failure_mode": { "type": "string", "minLength": 1 },
+    "physical_mechanism": { "type": "string", "minLength": 1 },
+    "symptoms": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method", "evidence_required"],
+        "properties": {
+          "method": { "type": "string" },
+          "evidence_required": { "type": "array", "items": { "type": "string" } },
+          "limitations": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "root_causes": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "corrective_actions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "verification": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "evidence_class": {
+      "enum": ["OEM-CONFIRMED", "UNIT-CONFIRMED", "STANDARD-REFERENCE", "INDUSTRY-REFERENCE", "SIMULATOR-ASSUMPTION", "UNKNOWN"]
+    },
+    "sources": { "type": "array", "items": { "type": "string" } },
+    "failure_probability": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Null unless supported by traceable population data and a defined statistical basis."
+    },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": false
+}
