@@ -243,3 +243,61 @@ export class PumpViewer {
     this.controls.target.add(shift);
   }
 
+  setExploded(value: boolean): void {
+    this.exploded = value;
+    const offsets: Partial<Record<ComponentId, number>> = {
+      cartridge: 0.5, shaft: 0.9, "impeller-stack": 1.35,
+      "bearing-housing": 1.5, "mechanical-seal": 1.9, coupling: 2.25, motor: 2.7
+    };
+    for (const [id, group] of this.componentGroups) {
+      const delta = this.exploded ? (offsets[id] ?? 0) : 0;
+      group.position.z = Number(group.userData.baseZ ?? group.position.z) + delta;
+    }
+  }
+
+  private handlePointer = (event: PointerEvent): void => {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const objects = [...this.componentGroups.values()].flatMap(group => group.children);
+    const hit = this.raycaster.intersectObjects(objects, true)[0];
+    const id = hit?.object.parent?.userData.componentId as ComponentId | undefined;
+    this.selected = id ?? null;
+    this.onSelect(this.selected);
+    this.updateHighlight();
+  };
+
+  private updateHighlight(): void {
+    for (const [id, group] of this.componentGroups) {
+      group.traverse(object => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          if (material instanceof THREE.MeshStandardMaterial) {
+            material.emissive.set(id === this.selected ? "#284d62" : "#000000");
+          }
+        }
+      });
+    }
+  }
+
+  private resize = (): void => {
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height);
+  };
+
+  private animate = (): void => {
+    requestAnimationFrame(this.animate);
+    const delta = Math.min(this.clock.getDelta(), 0.05);
+    this.updatePlayer(delta);
+    for (const character of this.characters) character.mixer.update(delta);
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  };
+}
