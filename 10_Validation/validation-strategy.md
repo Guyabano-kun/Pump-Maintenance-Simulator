@@ -1,15 +1,23 @@
 # Validation Strategy
 
-## Validation status — release 0.1.0
+## Validation status — release 0.2.0
 
-Implemented automated tests cover:
-- Rejection of guard opening before zero-energy verification.
-- Acceptance of the mandatory ordered isolation sequence.
-- Rejection of depressurisation before process isolation.
+### Training baseline
+The 0.1.0 baseline passed TypeScript validation, domain regression tests, production build and a Chromium browser smoke test. The browser test verified WebGL canvas creation and the full eight-action isolation sequence with zero uncaught page errors.
 
-The tests are defined in tests/state-engine.test.ts. A GitHub Actions workflow now runs TypeScript checks, domain regression tests, a production build, and Chromium browser smoke tests on pushes and pull requests. The GitHub Actions run for the current repository revision completed successfully. TypeScript validation, domain regression tests, production build, Chromium startup, WebGL canvas creation, and the full eight-action isolation sequence all passed. The browser smoke test also reported zero uncaught page errors. This validates the current browser vertical slice in headless Chromium; it does not validate visual fidelity across physical devices, detailed 3D geometry, or engineering correctness of future maintenance procedures.
+### Technician extension
+The 0.2.0 Technician diagnostic extension is committed. Its validation run is pending. The intended regression coverage includes:
+- Diagnostic checks blocked until the maintenance state is INSPECTED.
+- Required evidence checks must be completed before diagnosis.
+- Corrective action is blocked until a supported diagnosis is confirmed.
+- Unsupported actions do not complete the case.
+- Correct corrective-action selection completes the case.
+- Reset clears diagnostic evidence, diagnosis and completion state.
+- Browser end-to-end execution covers the complete isolation and diagnostic case.
 
-## Validation for initial release — Training and Technician
+Browser validation is limited to headless Chromium and does not validate visual fidelity across physical devices, detailed 3D geometry, or engineering correctness beyond the explicitly bounded scenario evidence.
+
+## Validation for Training and Technician
 
 ### 1. Equipment and evidence
 - Representative configuration is internally consistent and clearly labelled.
@@ -26,8 +34,9 @@ The tests are defined in tests/state-engine.test.ts. A GitHub Actions workflow n
 ### 3. Simulator behaviour
 - State transitions are tested.
 - Each supported failure scenario produces the expected symptoms.
-- Basic diagnostic choices lead to deterministic outcomes.
+- Diagnostic choices lead to deterministic outcomes.
 - Scenario-only behaviour values are clearly marked.
+- Symptoms, evidence, hypotheses, failure mechanisms and corrective actions remain distinct.
 
 ### 4. 3D and browser
 - Major component selection works.
