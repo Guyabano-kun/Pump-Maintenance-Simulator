@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("browser starts the 3D simulator and completes the isolation scenario", async ({ page }) => {
+test("browser runs the 3D simulator, isolation sequence and Technician diagnostic case", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -26,6 +26,14 @@ test("browser starts the 3D simulator and completes the isolation scenario", asy
     await expect(page.locator("#state-label")).toHaveText(expectedState);
   }
 
-  await expect(page.locator("#event-log .event")).toHaveCount(8);
+  await expect(page.locator("#diagnostics")).toBeVisible();
+  for (const check of ["oil-level", "bearing-temperature", "vibration"]) {
+    await page.locator(`[data-check="${check}"]`).click();
+  }
+  await page.locator('[data-hypothesis="insufficient-lubrication"]').click();
+  await expect(page.locator("#diagnostic-actions-section")).toBeVisible();
+  await page.locator('[data-action-choice="controlled-lubrication-correction"]').click();
+  await expect(page.locator("#diagnostic-feedback")).toContainText("Technician case completed");
+  await expect(page.locator("#diagnostic-log .event")).toHaveCount(5);
   expect(pageErrors).toEqual([]);
 });
