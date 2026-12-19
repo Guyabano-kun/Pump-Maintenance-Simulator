@@ -24,6 +24,7 @@ export class PumpViewer {
   private readonly hallBounds = { minX: -11.5, maxX: 11.5, minZ: -21.5, maxZ: 21.5 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
+  private referenceAssetsLoading = false;
   private readonly motorAnchors: THREE.Group[] = [];
   private selected: ComponentId | null = null;
   private exploded = false;
@@ -62,7 +63,7 @@ export class PumpViewer {
     this.fallbackHall = this.buildPumpHouse();
     this.buildPumpTrains();
     this.fallbackMentor = this.buildMentor();
-    window.setTimeout(() => { void this.loadReferenceAssets(); }, 6000);
+
     this.buildFirstPersonArms();
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointer);
     this.renderer.domElement.addEventListener("click", this.requestPointerLock);
@@ -468,6 +469,10 @@ export class PumpViewer {
   }
 
   private requestPointerLock = (): void => {
+    if (!this.referenceAssetsLoading) {
+      this.referenceAssetsLoading = true;
+      void this.loadReferenceAssets();
+    }
     if (document.pointerLockElement !== this.renderer.domElement) this.renderer.domElement.requestPointerLock();
   };
 
