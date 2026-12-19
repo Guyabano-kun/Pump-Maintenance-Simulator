@@ -7,7 +7,7 @@ Implemented automated tests cover:
 - Acceptance of the mandatory ordered isolation sequence.
 - Rejection of depressurisation before process isolation.
 
-The tests are defined in tests/state-engine.test.ts. Runtime validation has not been executed. The repository could not be cloned in this environment because outbound network/DNS access was unavailable; dependencies were therefore not installed. TypeScript compilation, Vitest execution and browser rendering remain **NOT RUN** and must not be reported as passed.
+The tests are defined in tests/state-engine.test.ts. A GitHub Actions workflow now runs TypeScript checks, domain regression tests and a production build on pushes and pull requests. The workflow has been committed, but no run is currently visible for its commit. Local execution is also unavailable because this environment cannot resolve github.com. Until an Actions run or equivalent runtime evidence is available, compilation, Vitest execution and browser rendering remain **NOT VERIFIED** and must not be reported as passed.
 
 ## Validation for initial release — Training and Technician
 
