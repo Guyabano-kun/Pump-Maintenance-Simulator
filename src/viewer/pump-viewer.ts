@@ -417,8 +417,8 @@ export class PumpViewer {
     const stride = moving ? Math.sin(this.walkPhase) : 0;
     this.leftHand.position.y = -0.04 + stride * 0.035 + this.actionPulse * 0.12;
     this.rightHand.position.y = -0.04 - stride * 0.035 + this.actionPulse * 0.12;
-    this.leftHand.rotation.x = moving ? Math.sin(this.walkPhase) * 0.12 : 0;
-    this.rightHand.rotation.x = moving ? -Math.sin(this.walkPhase) * 0.12 : 0;
+    this.leftHand.rotation.x = (moving ? Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
+    this.rightHand.rotation.x = (moving ? -Math.sin(this.walkPhase) * 0.12 : 0) - this.actionPulse * 0.7;
     this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
     this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * 0.018 : 0);
   }
