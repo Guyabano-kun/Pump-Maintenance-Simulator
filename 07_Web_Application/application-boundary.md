@@ -4,23 +4,25 @@
 
 Deliver the simulator through a modern browser without requiring users to install specialist engineering software.
 
-## Application responsibilities
+## Implemented in release 0.1.0
 
-- Training session and scenario selection.
-- 3D equipment viewport.
-- Procedure/task panel.
-- Instrument and measurement panel.
-- Findings/diagnosis workspace.
-- Safety status and hold-point indicators.
-- Event history and assessment feedback.
+- Training scenario header and objective.
+- Three.js equipment viewport with orbit, zoom, component selection and exploded view.
+- Ordered maintenance task panel.
+- Safety boundary notice.
+- Current maintenance state.
+- Component evidence classification and description.
+- Event history and scenario reset.
 
-## Technical direction
+## Technical implementation
 
 - TypeScript application.
+- Vite development/build toolchain.
 - Three.js viewport.
 - Browser-native HTML/CSS interface.
-- Core engineering packages remain framework- and renderer-independent.
-- Scenario data and equipment configuration are versioned and validated at load.
+- Renderer-independent domain modules in src/core/.
+- Scenario data in src/scenarios/.
+- Automated tests in tests/.
 
 ## UX rules
 
@@ -30,6 +32,14 @@ Deliver the simulator through a modern browser without requiring users to instal
 - Display source/acceptance basis for critical values.
 - Never display an unknown value as a plausible numeric default.
 - Provide explicit stop-work/escalation messages when prerequisites are missing.
+
+## Known prototype limitations
+
+- Only one Training scenario is wired into the UI.
+- Technician workflow, instruments, diagnosis workspace and scoring are not yet implemented.
+- The current Three.js geometry is schematic primitive geometry, not CAD-derived.
+- No persistent session storage, user accounts, cloud synchronisation or analytics.
+- Browser compatibility and performance have not yet been validated across target devices.
 
 ## Offline and persistence
 
