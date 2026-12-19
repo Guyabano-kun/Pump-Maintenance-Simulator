@@ -2,7 +2,7 @@ import type { DiagnosticCaseDefinition } from "../core/diagnostic-engine";
 
 export const BEARING_LUBRICATION_CASE: DiagnosticCaseDefinition = {
   id: "WNC-TEC-001",
-  revision: "0.2.0",
+  revision: "0.2.1",
   level: "Technician",
   title: "Elevated bearing temperature and vibration",
   equipmentConfigurationId: "WNC-REP-001",
@@ -30,8 +30,8 @@ export const BEARING_LUBRICATION_CASE: DiagnosticCaseDefinition = {
     {
       id: "bearing-temperature",
       title: "Check bearing-housing temperature",
-      tool: "Infrared thermometer",
-      instruction: "Compare the bearing-housing temperature indication with the unit's recorded baseline.",
+      tool: "Infrared thermometer — recorded pre-shutdown reading",
+      instruction: "Review the temperature reading captured immediately before shutdown. Do not infer operating temperature from a cooled, isolated unit.",
       observation: "Bearing-housing temperature is elevated relative to the recorded baseline.",
       required: true,
       evidenceClass: "SIMULATOR_ONLY"
