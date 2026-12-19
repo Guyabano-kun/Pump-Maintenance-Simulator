@@ -1,39 +1,30 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { ComponentId } from "../core/domain";
-
-type CharacterRig = {
-  root: THREE.Group;
-  mixer: THREE.AnimationMixer;
-  idle?: THREE.AnimationAction;
-  walk?: THREE.AnimationAction;
-  role: "technician" | "mentor";
-};
 
 export class PumpViewer {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   private readonly renderer: THREE.WebGLRenderer;
-  private readonly controls: OrbitControls;
   private readonly componentGroups = new Map<ComponentId, THREE.Group>();
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private readonly clock = new THREE.Clock();
-  private readonly loader = new GLTFLoader();
-  private readonly characters: CharacterRig[] = [];
-  private player: CharacterRig | null = null;
   private readonly keys = new Set<string>();
-  private readonly movement = new THREE.Vector3();
-  private readonly hallBounds = { minX: -5.0, maxX: 5.0, minZ: -3.75, maxZ: 3.75 };
+  private yaw = 0;
+  private pitch = -0.04;
+  private pointerLocked = false;
+  private readonly hands = new THREE.Group();
+  private readonly leftHand = new THREE.Group();
+  private readonly rightHand = new THREE.Group();
+  private walkPhase = 0;
+  private actionPulse = 0;
+  private readonly hallBounds = { minX: -5.8, maxX: 5.8, minZ: -8.7, maxZ: 8.7 };
   private selected: ComponentId | null = null;
   private exploded = false;
   private readonly onSelect: (id: ComponentId | null) => void;
 
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void) {
     this.onSelect = onSelect;
-    this.loader.setMeshoptDecoder(MeshoptDecoder);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -43,19 +34,12 @@ export class PumpViewer {
     this.renderer.toneMappingExposure = 1.12;
     host.appendChild(this.renderer.domElement);
 
-    this.camera.position.set(0, 5.2, 11.2);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.target.set(0, 1.0, 2.6);
-    this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.enablePan = false;
-    this.controls.rotateSpeed = 0.65;
-    this.controls.minDistance = 7;
-    this.controls.maxDistance = 28;
-
-    this.scene.background = new THREE.Color("#aab8bf");
-    this.scene.fog = new THREE.Fog("#aab8bf", 22, 48);
-    this.scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x59616a, 1.65));
+    this.camera.position.set(-3.9, 1.68, 7.6);
+    this.camera.rotation.order = "YXZ";
+    this.yaw = 0;
+    this.pitch = -0.035;
+    this.scene.background = new THREE.Color("#c7d0d3");
+    this.scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x59616a, 1.8));
     const daylight = new THREE.DirectionalLight(0xffedcf, 3.2);
     daylight.position.set(-7, 12, -8);
     daylight.castShadow = true;
@@ -69,10 +53,13 @@ export class PumpViewer {
     fill.position.set(8, 6, 8);
     this.scene.add(fill);
 
-    this.loadPumpHouse();
+    this.buildPumpHouse();
     this.buildPumpTrains();
-    this.loadCharacters();
+    this.buildFirstPersonArms();
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointer);
+    this.renderer.domElement.addEventListener("click", this.requestPointerLock);
+    document.addEventListener("pointerlockchange", this.handlePointerLockChange);
+    document.addEventListener("mousemove", this.handleMouseMove);
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
     window.addEventListener("blur", this.clearKeys);
@@ -114,28 +101,65 @@ export class PumpViewer {
     return mesh;
   }
 
-  private loadPumpHouse(): void {
-    // External CC0 pump-house shell, authored in metres with +Y up.
-    // The asset is a real-scale industrial pump-house model, not procedural room geometry.
-    this.loader.load(
-      "https://cdn.3dassets.dev/assets/13438/v1/model.glb",
-      gltf => {
-        const hall = gltf.scene;
-        hall.name = "External industrial pump-house shell";
-        hall.scale.setScalar(1);
-        hall.position.set(0, 0, 0);
-        hall.traverse(object => {
-          if (object instanceof THREE.Mesh) {
-            object.castShadow = true;
-            object.receiveShadow = true;
-          }
-        });
-        this.scene.add(hall);
-      },
-      undefined,
-      error => console.error("Pump-house GLB failed to load", error)
-    );
+  private buildPumpHouse(): void {
+    // Reference-led pump house: long rectangular bay, clear left access aisle,
+    // three parallel pump plinths, white industrial cladding and overhead steelwork.
+    const floor = this.standard("#aeb2b2", 0.08, 0.88);
+    const wall = this.standard("#d8dcda", 0.12, 0.82);
+    const roof = this.standard("#c6cccb", 0.22, 0.72);
+    const steel = this.standard("#66737a", 0.72, 0.42);
+    const glass = new THREE.MeshStandardMaterial({ color: "#b9d9e5", metalness: 0.12, roughness: 0.18, transparent: true, opacity: 0.42 });
+    const green = this.standard("#145d3c", 0.58, 0.32);
+    const cable = this.standard("#252d31", 0.18, 0.68);
+    this.box(this.scene, [14, 0.22, 20], [0, -0.11, 0], floor, false);
+    // Side walls with large daylight windows on the left and service panels on the right.
+    this.box(this.scene, [0.22, 5.8, 20], [-7, 2.9, 0], wall, false);
+    this.box(this.scene, [0.22, 5.8, 20], [7, 2.9, 0], wall, false);
+    this.box(this.scene, [14, 5.8, 0.22], [0, 2.9, -10], wall, false);
+    this.box(this.scene, [14, 5.8, 0.22], [0, 2.9, 10], wall, false);
+    // Continuous translucent clerestory / window bays along the aisle wall.
+    for (const z of [-7, -3.5, 0, 3.5, 7]) {
+      this.box(this.scene, [0.04, 1.65, 2.35], [-6.86, 3.35, z], glass, false);
+      this.box(this.scene, [0.08, 0.08, 2.5], [-6.8, 2.5, z], steel, false);
+      this.box(this.scene, [0.08, 0.08, 2.5], [-6.8, 4.2, z], steel, false);
+    }
+    // Personnel door at the far end, with a glazed vision panel.
+    this.box(this.scene, [1.45, 2.8, 0.08], [-4.8, 1.4, -9.84], steel, false);
+    this.box(this.scene, [1.3, 2.65, 0.06], [-4.8, 1.35, -9.78], wall, false);
+    this.box(this.scene, [0.42, 0.7, 0.04], [-4.8, 2.0, -9.73], glass, false);
+    // Roof deck, longitudinal girders and repeated portal frames.
+    this.box(this.scene, [14, 0.18, 20], [0, 5.85, 0], roof, false);
+    for (const x of [-6.3, -3.2, 0, 3.2, 6.3]) {
+      this.box(this.scene, [0.18, 0.22, 20], [x, 5.55, 0], steel);
+      this.box(this.scene, [0.18, 5.55, 0.18], [x, 2.78, -9.5], steel);
+      this.box(this.scene, [0.18, 5.55, 0.18], [x, 2.78, 9.5], steel);
+      this.box(this.scene, [0.18, 0.18, 19], [x, 5.35, 0], steel);
+    }
+    for (const z of [-8, -4, 0, 4, 8]) {
+      this.box(this.scene, [13.2, 0.12, 0.16], [0, 5.58, z], steel);
+      this.box(this.scene, [0.12, 0.38, 0.12], [-6.3, 5.35, z], steel);
+      this.box(this.scene, [0.12, 0.38, 0.12], [6.3, 5.35, z], steel);
+    }
+    // Cable ladder over the pump row and lighting fixtures.
+    this.box(this.scene, [0.65, 0.12, 18], [4.9, 5.05, 0], steel);
+    for (const z of [-7, -3, 1, 5]) {
+      this.box(this.scene, [0.55, 0.07, 0.7], [-2.5, 5.35, z], this.standard("#f2efda", 0.05, 0.3), false);
+    }
+    // Long green suction/discharge headers characteristic of the supplied reference.
+    this.pipe(this.scene, [new THREE.Vector3(3.5, 3.65, 9.2), new THREE.Vector3(3.5, 3.65, 5), new THREE.Vector3(3.5, 3.65, 0), new THREE.Vector3(3.5, 3.65, -5), new THREE.Vector3(3.5, 3.65, -9.2)], 0.42, green);
+    this.pipe(this.scene, [new THREE.Vector3(5.2, 2.75, 9.2), new THREE.Vector3(5.2, 2.75, 5), new THREE.Vector3(5.2, 2.75, 0), new THREE.Vector3(5.2, 2.75, -5), new THREE.Vector3(5.2, 2.75, -9.2)], 0.32, green);
+    // Open cable trench along the left-side access route.
+    this.box(this.scene, [0.62, 0.12, 19.4], [-6.15, 0.02, 0], steel, false);
+    for (let z = -9.5; z <= 9.5; z += 0.5) this.box(this.scene, [0.58, 0.035, 0.035], [-6.15, 0.1, z], roof, false);
+    // Sunlight entering through windows; the directional light is aligned with the window wall.
+    const sun = new THREE.DirectionalLight(0xfff1d8, 2.6);
+    sun.position.set(-9, 8, 2);
+    sun.target.position.set(1.5, 0, -1);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    this.scene.add(sun, sun.target);
   }
+
   private buildPumpTrains(): void {
     const casing = this.standard("#718795", 0.72, 0.34);
     const steel = this.standard("#aebbc1", 0.82, 0.28);
@@ -148,10 +172,10 @@ export class PumpViewer {
     const equipmentRoot = new THREE.Group();
     equipmentRoot.name = "Three pump trains";
     for (let index = 0; index < 3; index++) {
-      const x = -4.5 + index * 4.5;
+      const x = 2.15;
       const train = new THREE.Group();
-      train.position.x = x * 0.75;
-      train.scale.setScalar(0.75);
+      train.position.set(x, 0, 5.0 - index * 5.0);
+      train.scale.setScalar(0.55);
       equipmentRoot.add(train);
 
       this.box(train, [3.35, 0.24, 8.0], [0, 0.25, 0], darkSteel);
@@ -249,11 +273,7 @@ export class PumpViewer {
       new THREE.Vector3(4.5, 0.82, -5.0),
       new THREE.Vector3(6.05, 0.82, -5.0)
     ], 0.2, pipeMat);
-    this.pipe(this.scene, [
-      new THREE.Vector3(-2.95, 2.5, -2.0),
-      new THREE.Vector3(0, 2.5, -2.0),
-      new THREE.Vector3(2.95, 2.5, -2.0)
-    ], 0.2, pipeMat);
+
     this.scene.add(equipmentRoot);
   }
 
@@ -276,47 +296,45 @@ export class PumpViewer {
     this.componentGroups.set(id, group);
   }
 
-  private loadCharacters(): void {
-    // The same correctly scaled, rigged industrial worker model is used for both roles.
-    // The source GLB includes an 80-bone humanoid rig and authored locomotion clips.
-    const url = "https://models.codelove.in/models/construction-male-01.glb";
-    const loadRole = (role: "technician" | "mentor", position: THREE.Vector3, yaw: number): void => {
-      this.loader.load(url, gltf => {
-        const root = new THREE.Group();
-        const model = gltf.scene;
-        const bounds = new THREE.Box3().setFromObject(model);
-        const size = new THREE.Vector3();
-        bounds.getSize(size);
-        const height = Math.max(size.y, 0.01);
-        model.scale.setScalar(1.82 / height);
-        const scaledBounds = new THREE.Box3().setFromObject(model);
-        model.position.y -= scaledBounds.min.y;
-        model.traverse(object => {
-          if (object instanceof THREE.Mesh) {
-            object.castShadow = true;
-            object.receiveShadow = true;
-          }
-        });
-        root.add(model);
-        root.position.copy(position);
-        root.rotation.y = yaw;
-        this.scene.add(root);
-
-        const mixer = new THREE.AnimationMixer(model);
-        const idleClip = gltf.animations.find(clip => /idle|bind/i.test(clip.name));
-        const walkClip = gltf.animations.find(clip => /walk/i.test(clip.name));
-        const idle = idleClip ? mixer.clipAction(idleClip) : undefined;
-        const walk = walkClip ? mixer.clipAction(walkClip) : undefined;
-        idle?.play();
-        const character: CharacterRig = { root, mixer, idle, walk, role };
-        this.characters.push(character);
-        if (role === "technician") this.player = character;
-      }, undefined, error => console.error(`Could not load ${role} character GLB`, error));
+  private buildFirstPersonArms(): void {
+    const sleeve = this.standard("#e87524", 0.05, 0.78);
+    const reflective = this.standard("#e5e7df", 0.15, 0.42);
+    const glove = this.standard("#34383a", 0.05, 0.9);
+    const skin = this.standard("#b9825e", 0.05, 0.8);
+    const makeArm = (side: -1 | 1): THREE.Group => {
+      const arm = new THREE.Group();
+      arm.position.set(side * 0.34, -0.29, -0.48);
+      arm.rotation.z = side * -0.12;
+      const upper = this.box(arm, [0.19, 0.46, 0.2], [0, -0.22, 0], sleeve);
+      upper.rotation.z = side * -0.1;
+      this.box(arm, [0.205, 0.075, 0.21], [0, -0.39, 0], reflective);
+      this.box(arm, [0.16, 0.23, 0.17], [0, -0.53, -0.015], sleeve);
+      this.box(arm, [0.17, 0.16, 0.18], [0, -0.69, -0.045], glove);
+      this.box(arm, [0.12, 0.12, 0.06], [side * 0.015, -0.68, -0.14], skin);
+      return arm;
     };
-
-    loadRole("technician", new THREE.Vector3(0, 0, 3.45), Math.PI);
-    loadRole("mentor", new THREE.Vector3(-4.75, 0, 3.0), Math.PI);
+    this.leftHand.add(makeArm(-1));
+    this.rightHand.add(makeArm(1));
+    this.hands.add(this.leftHand, this.rightHand);
+    this.hands.position.set(0, -0.04, 0);
+    this.camera.add(this.hands);
+    this.scene.add(this.camera);
   }
+
+  private requestPointerLock = (): void => {
+    if (document.pointerLockElement !== this.renderer.domElement) this.renderer.domElement.requestPointerLock();
+  };
+
+  private handlePointerLockChange = (): void => {
+    this.pointerLocked = document.pointerLockElement === this.renderer.domElement;
+  };
+
+  private handleMouseMove = (event: MouseEvent): void => {
+    if (!this.pointerLocked) return;
+    this.yaw -= event.movementX * 0.0022;
+    this.pitch = THREE.MathUtils.clamp(this.pitch - event.movementY * 0.0018, -1.05, 0.8);
+    this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+  };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
@@ -335,53 +353,33 @@ export class PumpViewer {
   };
 
   private updatePlayer(delta: number): void {
-    if (!this.player) return;
     const forwardInput = Number(this.keys.has("arrowup") || this.keys.has("w")) - Number(this.keys.has("arrowdown") || this.keys.has("s"));
     const sideInput = Number(this.keys.has("arrowright") || this.keys.has("d")) - Number(this.keys.has("arrowleft") || this.keys.has("a"));
-    this.movement.set(0, 0, 0);
-
-    if (forwardInput !== 0 || sideInput !== 0) {
-      const forward = new THREE.Vector3().subVectors(this.controls.target, this.camera.position);
-      forward.y = 0;
-      forward.normalize();
-      const right = new THREE.Vector3(forward.z, 0, -forward.x);
-      this.movement.addScaledVector(forward, forwardInput);
-      this.movement.addScaledVector(right, sideInput);
-      this.movement.normalize();
-
-      const next = this.player.root.position.clone().addScaledVector(this.movement, 2.15 * delta);
+    const input = new THREE.Vector3(sideInput, 0, -forwardInput);
+    const moving = input.lengthSq() > 0;
+    if (moving) {
+      input.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
+      const next = this.camera.position.clone().addScaledVector(input, 2.4 * delta);
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
       next.z = THREE.MathUtils.clamp(next.z, this.hallBounds.minZ, this.hallBounds.maxZ);
-
-      // Conservative keep-out envelopes around the three pump/baseplate footprints.
-      const blocked = [-3.375, 0, 3.375].some(cx =>
-        Math.abs(next.x - cx) < 1.42 && Math.abs(next.z + 0.1) < 2.7
-      );
-      if (!blocked) this.player.root.position.copy(next);
-      else this.movement.set(0, 0, 0);
-
-      const heading = Math.atan2(this.movement.x, this.movement.z);
-      this.player.root.rotation.y = THREE.MathUtils.lerp(
-        this.player.root.rotation.y,
-        heading,
-        Math.min(1, delta * 10)
-      );
+      // Maintain the left-side access aisle; do not allow walking through the pump plinths.
+      const insideEquipment = next.x > 0.25 && next.x < 4.15 && Math.abs(next.z) < 7.7;
+      if (!insideEquipment) this.camera.position.set(next.x, 1.68, next.z);
+      this.walkPhase += delta * 8.5;
     }
+    const stride = moving ? Math.sin(this.walkPhase) : 0;
+    this.leftHand.position.y = -0.04 + stride * 0.035 + this.actionPulse * 0.12;
+    this.rightHand.position.y = -0.04 - stride * 0.035 + this.actionPulse * 0.12;
+    this.leftHand.rotation.x = moving ? Math.sin(this.walkPhase) * 0.12 : 0;
+    this.rightHand.rotation.x = moving ? -Math.sin(this.walkPhase) * 0.12 : 0;
+    this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
+    this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * 0.018 : 0);
+  }
 
-    const moving = this.movement.lengthSq() > 0;
-    if (moving && this.player.walk) {
-      this.player.idle?.stop();
-      if (!this.player.walk.isRunning()) this.player.walk.reset().play();
-    } else {
-      this.player.walk?.stop();
-      if (this.player.idle && !this.player.idle.isRunning()) this.player.idle.reset().play();
-    }
-
-    // Third-person follow: mouse drag orbits the camera, keyboard moves the technician.
-    const target = this.player.root.position.clone().add(new THREE.Vector3(0, 1.0, 0));
-    const shift = target.sub(this.controls.target);
-    this.camera.position.add(shift);
-    this.controls.target.add(shift);
+  performActionAnimation(): void {
+    this.actionPulse = 1;
+    this.leftHand.rotation.x = -0.65;
+    this.rightHand.rotation.x = -0.65;
   }
 
   setExploded(value: boolean): void {
@@ -397,6 +395,7 @@ export class PumpViewer {
   }
 
   private handlePointer = (event: PointerEvent): void => {
+    if (this.pointerLocked) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -437,8 +436,6 @@ export class PumpViewer {
     requestAnimationFrame(this.animate);
     const delta = Math.min(this.clock.getDelta(), 0.05);
     this.updatePlayer(delta);
-    for (const character of this.characters) character.mixer.update(delta);
-    this.controls.update();
     this.renderer.render(this.scene, this.camera);
   };
 }
