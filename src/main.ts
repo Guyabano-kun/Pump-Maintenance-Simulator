@@ -27,8 +27,8 @@ app.innerHTML = `
   <main class="layout">
     <section class="viewport-panel">
       <div class="panel-heading"><div><span class="eyebrow">PUMP HOUSE · 3 IDENTICAL TRAINS</span><h2>Industrial pump house · Technician control</h2></div><button id="explode-btn" class="secondary">Exploded view</button></div>
-      <div id="viewer" class="viewer"></div>
-      <div class="viewer-foot"><span>ARROWS / WASD — move technician · Mouse drag — rotate camera · Wheel — zoom</span><span class="model-tag">REAL-SCALE EXTERNAL PUMP-HOUSE MODEL</span></div>
+      <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">CLICK TO ENTER · MOUSE LOOK · WASD / ARROWS MOVE</div></div>
+      <div class="viewer-foot"><span>Click view to capture mouse · Mouse — look around · WASD / arrows — walk · ESC — release mouse</span><span class="model-tag">REFERENCE-BASED INDUSTRIAL PUMP HALL · FIRST PERSON</span></div>
       <div class="component-card" id="component-card"><strong>Select a component</strong><p>Component information will appear here.</p></div>
     </section>
     <aside class="work-panel">
@@ -173,6 +173,7 @@ function renderDiagnostics(): void {
 
   diagnosticChecksHost.querySelectorAll<HTMLButtonElement>("[data-check]").forEach(button => {
     button.addEventListener("click", () => {
+      viewer.performActionAnimation();
       const result = diagnosticEngine.performCheck(button.dataset.check!, engine.state);
       diagnosticFeedback = result.message;
       diagnosticFeedbackClass = result.accepted ? "feedback success" : "feedback error";
@@ -181,6 +182,7 @@ function renderDiagnostics(): void {
   });
   diagnosticHypothesesHost.querySelectorAll<HTMLButtonElement>("[data-hypothesis]").forEach(button => {
     button.addEventListener("click", () => {
+      viewer.performActionAnimation();
       const result = diagnosticEngine.submitDiagnosis(button.dataset.hypothesis!, engine.state);
       diagnosticFeedback = result.message;
       diagnosticFeedbackClass = result.correct ? "feedback success" : "feedback error";
@@ -189,6 +191,7 @@ function renderDiagnostics(): void {
   });
   diagnosticActionsHost.querySelectorAll<HTMLButtonElement>("[data-action-choice]").forEach(button => {
     button.addEventListener("click", () => {
+      viewer.performActionAnimation();
       const result = diagnosticEngine.submitAction(button.dataset.actionChoice!, engine.state);
       diagnosticFeedback = result.message;
       diagnosticFeedbackClass = result.correct ? "feedback success" : "feedback error";
@@ -217,6 +220,7 @@ function render(): void {
 }
 
 function perform(action: MaintenanceAction): void {
+  viewer.performActionAnimation();
   const result = engine.execute(action);
   feedback.textContent = result.message;
   feedback.className = result.accepted ? "feedback success" : "feedback error";
