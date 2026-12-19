@@ -3,3 +3,22 @@
 .condition-report{padding:12px;background:#172630;border:1px solid #344b59;border-radius:6px;margin:4px 0 16px}.condition-report>strong{display:block;font-size:12px;margin:7px 0}.condition-report p{font-size:10px;line-height:1.45;color:#a9bac4;margin:5px 0}.diagnostics{margin-top:18px;padding-top:14px;border-top:1px solid #344854}.diagnostic-note{font-size:10px;line-height:1.5;color:#c5b28c;margin:0 0 10px}.assumption-box{padding:10px;background:#282638;border:1px solid #49435f;border-radius:5px;margin-bottom:12px}.assumption-box strong{font-size:10px;color:#d0c3ef}.assumption-box p{font-size:10px;line-height:1.5;color:#b7abc9;margin:5px 0 0}.diagnostic-checks,.diagnostic-options{display:flex;flex-direction:column;gap:7px}.diagnostic-check,.diagnostic-option{padding:10px;background:#17242d;border:1px solid #2a414e;border-radius:5px}.diagnostic-check.done{border-color:#37634f}.diagnostic-check-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.diagnostic-check strong,.diagnostic-option strong{font-size:11px;line-height:1.4}.diagnostic-check small{display:block;font-size:9px;color:#8da3af;margin-top:5px}.diagnostic-check p,.diagnostic-option p{font-size:10px;line-height:1.45;color:#9aadb8;margin:6px 0}.diagnostic-check .observation{color:#9bd0ad}.diagnostic-option button,.diagnostic-check button{margin-top:5px}.diagnostic-option{display:flex;flex-direction:column;align-items:flex-start}.diagnostics[hidden],#diagnostic-actions-section[hidden]{display:none}
 
 .case-selector{display:block;width:100%;margin:9px 0 10px;padding:9px 10px;background:#0d171e;border:1px solid #3a5361;border-radius:5px;color:#e0eaf0;font:inherit;font-size:11px}.case-id{margin-top:10px}
+
+
+/* Technician assessment scorecard */
+.scorecard{margin-top:14px;padding:13px;background:#172630;border:1px solid #3a5968;border-radius:6px}
+.scorecard[hidden]{display:none}
+.scorecard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.scorecard-heading h3{font-size:13px;margin:5px 0 0}
+.score-total{display:flex;align-items:baseline;gap:3px;color:#dceaf0}
+.score-total strong{font-size:30px;line-height:1}
+.score-total span{font-size:10px;color:#91a8b5}
+.score-rating{display:inline-block;margin:9px 0 5px;padding:4px 7px;border-radius:3px;background:#254638;color:#a9dbbc;font-size:9px;font-weight:700;letter-spacing:.1em}
+.score-criteria{display:flex;flex-direction:column;gap:10px;margin-top:9px}
+.score-criterion>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.score-criterion strong,.score-criterion span{font-size:10px}
+.score-criterion span{color:#a9c1ce}
+.score-track{height:5px;margin-top:5px;background:#0d171e;border-radius:4px;overflow:hidden}
+.score-track span{display:block;height:100%;background:#68b38b}
+.score-criterion p{font-size:9px;line-height:1.45;color:#9aadb8;margin:4px 0 0}
+.score-disclaimer{font-size:9px;line-height:1.45;color:#c5b28c;border-top:1px solid #314651;padding-top:8px;margin:11px 0 0}
