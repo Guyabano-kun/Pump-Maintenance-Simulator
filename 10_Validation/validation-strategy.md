@@ -17,7 +17,7 @@ The 0.2.1 implementation adds a second case for coupling misalignment and a case
 - Complete isolation, diagnostic evidence, root-cause selection and corrective-action decision for both cases.
 - Zero uncaught browser page errors during both end-to-end paths.
 
-The 0.2.1 GitHub Actions run is pending. Do not treat the second case as validated until that run completes successfully.
+The 0.2.1 GitHub Actions run completed successfully. TypeScript validation, domain regression tests, production build and both Chromium end-to-end paths passed. The browser tests verified case selection, complete isolation, required diagnostic evidence, root-cause selection and corrective-action completion for both cases, with zero uncaught page errors. The run does not establish the accuracy of actual WNC unit data, real-world measurement limits or the physical fidelity of the schematic model.
 
 Browser validation is limited to headless Chromium and does not validate visual fidelity across physical devices, detailed 3D geometry, or engineering correctness beyond the explicitly bounded scenario evidence.
 
