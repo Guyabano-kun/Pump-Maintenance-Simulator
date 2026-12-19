@@ -46,6 +46,8 @@ export class PumpViewer {
   private addPart(id: ComponentId, geometry: THREE.BufferGeometry, color: string, position: THREE.Vector3): void {
     const group = new THREE.Group();
     group.name = id;
+    // Pump shaft axis is represented along Z; Three.js cylinders are Y-aligned by default.
+    geometry.rotateX(Math.PI / 2);
     const mesh = new THREE.Mesh(geometry, this.material(color));
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -59,9 +61,9 @@ export class PumpViewer {
   private buildPump(): void {
     this.addPart("barrel", new THREE.CylinderGeometry(1.05, 1.05, 3.8, 48, 1, false), "#647b8c", new THREE.Vector3(0, 0, 0));
     this.addPart("suction-nozzle", new THREE.CylinderGeometry(0.34, 0.34, 1.35, 32), "#8ba0ad", new THREE.Vector3(-1.2, -0.05, 1.35));
-    this.componentGroups.get("suction-nozzle")!.rotation.z = Math.PI / 2;
+    this.componentGroups.get("suction-nozzle")!.rotation.y = Math.PI / 2;
     this.addPart("discharge-nozzle", new THREE.CylinderGeometry(0.34, 0.34, 1.35, 32), "#8ba0ad", new THREE.Vector3(1.2, 0.05, -1.35));
-    this.componentGroups.get("discharge-nozzle")!.rotation.z = Math.PI / 2;
+    this.componentGroups.get("discharge-nozzle")!.rotation.y = Math.PI / 2;
     this.addPart("cartridge", new THREE.CylinderGeometry(0.73, 0.73, 3.2, 40), "#b5c3cb", new THREE.Vector3(0, 0, 0));
     this.addPart("shaft", new THREE.CylinderGeometry(0.09, 0.09, 5.0, 20), "#d6dce0", new THREE.Vector3(0, 0, 0));
     this.addPart("impeller-stack", new THREE.CylinderGeometry(0.62, 0.62, 1.7, 32), "#c18b48", new THREE.Vector3(0, 0, 0));
