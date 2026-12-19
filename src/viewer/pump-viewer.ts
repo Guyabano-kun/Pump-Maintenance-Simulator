@@ -12,20 +12,6 @@ type CharacterRig = {
   role: "technician" | "mentor";
 };
 
-mport * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { ComponentId } from "../core/domain";
-
-type CharacterRig = {
-  root: THREE.Group;
-  leftArm: THREE.Group;
-  rightArm: THREE.Group;
-  leftLeg: THREE.Group;
-  rightLeg: THREE.Group;
-  role: "technician" | "mentor";
-};
-
 export class PumpViewer {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -40,7 +26,6 @@ export class PumpViewer {
   private player: CharacterRig | null = null;
   private readonly keys = new Set<string>();
   private readonly movement = new THREE.Vector3();
-  private readonly cameraOffset = new THREE.Vector3(0, 5.2, 8.2);
   private readonly hallBounds = { minX: -5.0, maxX: 5.0, minZ: -3.75, maxZ: 3.75 };
   private selected: ComponentId | null = null;
   private exploded = false;
