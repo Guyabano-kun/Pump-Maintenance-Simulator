@@ -113,7 +113,9 @@ export class PumpViewer {
     floor.receiveShadow = true;
 
     // Back wall is split around three glazed openings; the geometry leaves real window apertures.
-    this.box(room, [15, 3.1, 0.22], [0, 1.55, -6], wall);
+    for (const [x, width] of [[-6.725, 1.55], [-2.175, 1.15], [2.175, 1.15], [6.725, 1.55]] as const) {
+      this.box(room, [width, 3.6, 0.22], [x, 1.8, -6], wall);
+    }
     for (const x of [-4.35, 0, 4.35]) {
       this.box(room, [3.7, 0.72, 0.22], [x, 3.14, -6], wall);
       this.box(room, [3.7, 0.78, 0.22], [x, 0.39, -6], wall);
@@ -131,7 +133,9 @@ export class PumpViewer {
     // Side walls and a front partition with one personnel door opening.
     this.box(room, [0.22, 3.6, 12], [-7.5, 1.8, 0], wall);
     this.box(room, [0.22, 3.6, 12], [7.5, 1.8, 0], wall);
-    this.box(room, [15, 3.6, 0.22], [0, 1.8, 6], wall);
+    this.box(room, [11.05, 3.6, 0.22], [-1.975, 1.8, 6], wall);
+    this.box(room, [1.15, 3.6, 0.22], [6.925, 1.8, 6], wall);
+    this.box(room, [1.8, 0.45, 0.22], [5.45, 3.375, 6], wall);
     this.box(room, [0.22, 3.6, 12], [-7.5, 1.8, 0], wall);
     this.box(room, [1.8, 0.18, 0.22], [5.45, 3.51, 6], trim);
     this.box(room, [1.8, 0.18, 0.22], [5.45, 0.09, 6], trim);
