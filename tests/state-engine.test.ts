@@ -19,6 +19,14 @@ describe("EquipmentStateEngine safety sequence", () => {
     expect(engine.execute("OPEN_GUARD").accepted).toBe(true);
   });
 
+  it("rejects a repeated guard-opening action without adding a second event", () => {
+    const engine = new EquipmentStateEngine();
+    for (const action of ["STOP_PUMP", "ISOLATE_ELECTRICAL", "ISOLATE_PROCESS", "DEPRESSURISE", "DRAIN", "VERIFY_ZERO_ENERGY"] as const) engine.execute(action);
+    expect(engine.execute("OPEN_GUARD").accepted).toBe(true);
+    expect(engine.execute("OPEN_GUARD").accepted).toBe(false);
+    expect(engine.history).toHaveLength(7);
+  });
+
   it("does not allow depressurisation before process isolation", () => {
     const engine = new EquipmentStateEngine();
     engine.execute("STOP_PUMP");
