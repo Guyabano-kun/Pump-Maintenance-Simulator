@@ -8,7 +8,7 @@ const TRANSITIONS: Record<MaintenanceAction, { from: MaintenanceState[]; to: Mai
   DRAIN: { from: ["DEPRESSURISED"], to: "DRAINED", message: "Drain-down recorded. Confirm hazardous fluid is safely contained." },
   VERIFY_ZERO_ENERGY: { from: ["DRAINED"], to: "ZERO_ENERGY_VERIFIED", message: "Zero-energy verification recorded. Independently verify all energy sources and process boundaries before work." },
   OPEN_GUARD: { from: ["ZERO_ENERGY_VERIFIED", "OPENED"], to: "OPENED", message: "Guard access permitted after all simulator safety gates." },
-  INSPECT_EXTERNAL: { from: ["ZERO_ENERGY_VERIFIED", "OPENED"], to: "INSPECTED", message: "External inspection recorded." }
+  INSPECT_EXTERNAL: { from: ["OPENED"], to: "INSPECTED", message: "External inspection recorded." }
 };
 
 export class EquipmentStateEngine {
