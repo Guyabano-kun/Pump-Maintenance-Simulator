@@ -38,6 +38,8 @@ Technician diagnostic cases must:
 - Distinguish the identified failure mechanism from any unresolved underlying cause.
 - Prevent corrective-action selection until a diagnosis is supported by the required evidence.
 - Label scenario-generated observations and configuration assumptions explicitly.
+- Use a shared diagnostic engine driven by scenario data; do not create case-specific engine branches.
+- Reset all evidence and decisions when the user changes cases.
 
 ## Expert — deferred
 
