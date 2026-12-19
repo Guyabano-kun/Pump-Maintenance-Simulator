@@ -5,9 +5,9 @@
 Implemented automated tests cover:
 - Rejection of guard opening before zero-energy verification.
 - Acceptance of the mandatory ordered isolation sequence.
-- Rejection of depressurisation before electrical isolation.
+- Rejection of depressurisation before process isolation.
 
-The tests are defined in tests/state-engine.test.ts. The repository connector was used to publish source files; no Node.js runtime was available in that operation. Therefore TypeScript compilation, npm dependency resolution, Vitest execution and browser rendering remain **NOT RUN** and must not be reported as passed.
+The tests are defined in tests/state-engine.test.ts. Runtime validation has not been executed. The repository could not be cloned in this environment because outbound network/DNS access was unavailable; dependencies were therefore not installed. TypeScript compilation, Vitest execution and browser rendering remain **NOT RUN** and must not be reported as passed.
 
 ## Validation for initial release — Training and Technician
 
