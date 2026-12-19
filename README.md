@@ -29,7 +29,8 @@ The first implementation target is **Training + Technician**. Expert-level fidel
 - Technician case selector with two cases:
   - WNC-TEC-001 — bearing lubrication distress.
   - WNC-TEC-002 — pump-to-driver coupling misalignment.
-- Diagnostic checks using sight-glass inspection, infrared thermometer, portable vibration meter, laser shaft-alignment system and visual inspection.
+- Diagnostic checks using sight-glass inspection, pre-shutdown condition-monitoring records, laser shaft-alignment system and visual inspection.
+- Safe diagnostic sequencing: running-condition vibration/temperature data is reviewed from pre-shutdown records; alignment checks are performed only after isolation and approved safe manual shaft rotation.
 - Mandatory evidence collection before diagnosis, competing root-cause hypotheses and controlled corrective-action selection.
 - Automated domain regression tests and Chromium end-to-end tests for both Technician cases.
 - Explicit evidence labels: OEM-confirmed family facts, simulator assumptions, simulator-only observations and unknown unit-specific data.
