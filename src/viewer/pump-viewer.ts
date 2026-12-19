@@ -146,8 +146,8 @@ export class PumpViewer {
       this.box(this.scene, [0.55, 0.07, 0.7], [-2.5, 5.35, z], this.standard("#f2efda", 0.05, 0.3), false);
     }
     // Long green suction/discharge headers characteristic of the supplied reference.
-    this.pipe(this.scene, [new THREE.Vector3(3.5, 3.65, 9.2), new THREE.Vector3(3.5, 3.65, 5), new THREE.Vector3(3.5, 3.65, 0), new THREE.Vector3(3.5, 3.65, -5), new THREE.Vector3(3.5, 3.65, -9.2)], 0.42, green);
-    this.pipe(this.scene, [new THREE.Vector3(5.2, 2.75, 9.2), new THREE.Vector3(5.2, 2.75, 5), new THREE.Vector3(5.2, 2.75, 0), new THREE.Vector3(5.2, 2.75, -5), new THREE.Vector3(5.2, 2.75, -9.2)], 0.32, green);
+    this.pipe(this.scene, [new THREE.Vector3(1.3, 3.65, 9.2), new THREE.Vector3(1.3, 3.65, 5), new THREE.Vector3(1.3, 3.65, 0), new THREE.Vector3(1.3, 3.65, -5), new THREE.Vector3(1.3, 3.65, -9.2)], 0.42, green);
+    this.pipe(this.scene, [new THREE.Vector3(3.0, 2.75, 9.2), new THREE.Vector3(3.0, 2.75, 5), new THREE.Vector3(3.0, 2.75, 0), new THREE.Vector3(3.0, 2.75, -5), new THREE.Vector3(3.0, 2.75, -9.2)], 0.32, green);
     // Open cable trench along the left-side access route.
     this.box(this.scene, [0.62, 0.12, 19.4], [-6.15, 0.02, 0], steel, false);
     for (let z = -9.5; z <= 9.5; z += 0.5) this.box(this.scene, [0.58, 0.035, 0.035], [-6.15, 0.1, z], roof, false);
@@ -231,7 +231,7 @@ export class PumpViewer {
       ], 0.18, this.standard("#145d3c", 0.58, 0.32));
       this.pipe(train, [
         new THREE.Vector3(1.55, 2.5, -2.0),
-        new THREE.Vector3(1.55, 4.5, -2.0)
+        new THREE.Vector3(1.55, 5.0, -2.0)
       ], 0.18, this.standard("#145d3c", 0.58, 0.32));
       // Valve bodies, handwheels, flanges and supports.
       this.cylinder(train, 0.34, 0.34, 0.45, [-1.55, 1.0, -3.0], darkSteel, "z");
