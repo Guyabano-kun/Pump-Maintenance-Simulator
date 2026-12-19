@@ -32,7 +32,7 @@ export class PumpViewer {
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void) {
     this.onSelect = onSelect;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -62,7 +62,7 @@ export class PumpViewer {
     this.fallbackHall = this.buildPumpHouse();
     this.buildPumpTrains();
     this.fallbackMentor = this.buildMentor();
-    void this.loadReferenceAssets();
+    window.setTimeout(() => { void this.loadReferenceAssets(); }, 6000);
     this.buildFirstPersonArms();
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointer);
     this.renderer.domElement.addEventListener("click", this.requestPointerLock);
@@ -389,7 +389,7 @@ export class PumpViewer {
       model.position.y -= bounds.min.y;
       model.traverse(object => {
         if (object instanceof THREE.Mesh) {
-          object.castShadow = true;
+          object.castShadow = false;
           object.receiveShadow = true;
         }
       });
@@ -430,7 +430,7 @@ export class PumpViewer {
         model.position.set(-center.x, -bounds.min.y, -center.z);
         model.traverse(object => {
           if (object instanceof THREE.Mesh) {
-            object.castShadow = true;
+            object.castShadow = false;
             object.receiveShadow = true;
           }
         });
