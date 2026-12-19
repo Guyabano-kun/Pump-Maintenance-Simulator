@@ -154,8 +154,7 @@ export class PumpViewer {
       this.box(environment, [0.55, 0.07, 0.7], [-2.5, 5.35, z], this.standard("#f2efda", 0.05, 0.3), false);
     }
     // Long green suction/discharge headers characteristic of the supplied reference.
-    this.pipe(environment, [new THREE.Vector3(-0.05, 3.65, 20.8), new THREE.Vector3(-0.05, 3.65, 10), new THREE.Vector3(-0.05, 3.65, 0), new THREE.Vector3(-0.05, 3.65, -10), new THREE.Vector3(-0.05, 3.65, -20.8)], 0.42, green);
-    this.pipe(environment, [new THREE.Vector3(3.05, 2.75, 20.8), new THREE.Vector3(3.05, 2.75, 10), new THREE.Vector3(3.05, 2.75, 0), new THREE.Vector3(3.05, 2.75, -10), new THREE.Vector3(3.05, 2.75, -20.8)], 0.32, green);
+    // Headers are built with the equipment root so they remain visible with external hall assets.
     // Open cable trench along the left-side access route.
     this.box(environment, [0.62, 0.12, 19.4], [-6.15, 0.02, 0], steel, false);
     for (let z = -9.5; z <= 9.5; z += 0.5) this.box(environment, [0.58, 0.035, 0.035], [-6.15, 0.1, z], roof, false);
@@ -288,7 +287,28 @@ export class PumpViewer {
       }
     }
 
-    // Station headers are part of the building environment and run along the four-train row.
+    // Two continuous station headers; each train branch physically intersects its header.
+    const greenHeader = this.standard("#145d3c", 0.62, 0.34);
+    this.pipe(equipmentRoot, [
+      new THREE.Vector3(-0.05, 3.65, 20.8),
+      new THREE.Vector3(-0.05, 3.65, 10),
+      new THREE.Vector3(-0.05, 3.65, 0),
+      new THREE.Vector3(-0.05, 3.65, -10),
+      new THREE.Vector3(-0.05, 3.65, -20.8)
+    ], 0.42, greenHeader);
+    this.pipe(equipmentRoot, [
+      new THREE.Vector3(3.05, 2.75, 20.8),
+      new THREE.Vector3(3.05, 2.75, 10),
+      new THREE.Vector3(3.05, 2.75, 0),
+      new THREE.Vector3(3.05, 2.75, -10),
+      new THREE.Vector3(3.05, 2.75, -20.8)
+    ], 0.32, greenHeader);
+    for (const z of [-18, -9, 0, 9, 18]) {
+      this.box(equipmentRoot, [0.16, 3.0, 0.16], [-0.05, 1.9, z], darkSteel);
+      this.box(equipmentRoot, [0.16, 2.1, 0.16], [3.05, 1.7, z], darkSteel);
+      this.box(equipmentRoot, [0.65, 0.12, 0.65], [-0.05, 0.4, z], darkSteel);
+      this.box(equipmentRoot, [0.65, 0.12, 0.65], [3.05, 0.4, z], darkSteel);
+    }
 
     this.scene.add(equipmentRoot);
   }
