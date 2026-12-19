@@ -1,39 +1,44 @@
 # Training Scenario Contract
 
-Each scenario is a versioned data package, not hard-coded UI behaviour.
+Scenarios are data packages, not hard-coded UI behaviour.
 
-## Required fields
+## Required scenario fields
 
-- Scenario ID, title, revision, training level.
-- Equipment configuration ID and evidence baseline.
+- Scenario ID, title, revision and training level.
+- Representative equipment configuration ID.
 - Initial equipment state and operating context.
-- Hidden defect(s) and causal model references.
-- Available symptoms, measurements, and instruments.
-- Safety hazards and isolation requirements.
-- Permitted work scope and escalation boundaries.
-- Expected diagnostic path(s), including acceptable alternatives.
+- Defect or training objective.
+- Symptoms and available instruments.
+- Safety hazards and mandatory isolation steps.
+- Permitted actions and escalation boundaries.
+- Expected diagnosis or acceptable answer range.
 - Prohibited actions and critical safety violations.
-- Assembly/commissioning acceptance criteria with source references.
-- Scoring rubric and regression assertions.
+- Scenario acceptance checks and scoring rubric.
 
-## Training levels
+For Training and Technician, source references may point to the representative model and scenario assumptions. Unit-specific OEM acceptance criteria are not required unless the scenario claims to represent a real pump tag.
 
-### Training
-- Guided sequence and contextual hints.
-- Explanations for each safety and technical hold point.
-- No bypass of critical safety gates.
+## Training
 
-### Technician
-- Reduced hints.
-- User selects diagnostic methods and interprets evidence.
+- Guided sequence with hints.
+- Component recognition and basic safety awareness.
+- User follows inspection and isolation steps.
+- Feedback explains why an action is correct or incorrect.
+
+## Technician
+
+- Minimal hints.
+- User chooses inspection tools and interprets a focused set of symptoms.
+- User identifies likely failure mode and decides whether to perform basic maintenance or escalate.
 - Correct escalation is scored positively.
 
-### Expert
-- Defect not disclosed.
-- Limited time/resources may be introduced only where they do not incentivize unsafe work.
-- Multiple plausible symptoms and competing hypotheses.
-- Safety-critical violations result in scenario failure.
+## Expert — deferred
+
+- Specific pump tag and verified OEM/as-built configuration.
+- Detailed inspection measurements and unit-specific acceptance limits.
+- Competing failure hypotheses and advanced diagnostic evidence.
+- Workshop cartridge overhaul and specialist repair decisions.
+- No Expert scenario should be released using invented unit-specific data.
 
 ## Determinism
 
-Given the same scenario revision and initial seed, the same actions must produce the same state transitions and score. Any randomized element must be seeded and recorded.
+The same scenario revision and action sequence must produce the same state transitions and score. Any randomized element must be seeded and recorded.
