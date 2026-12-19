@@ -365,8 +365,8 @@ export class PumpViewer {
     leftArm.position.set(-0.39, 1.66, 0);
     rightArm.position.set(0.39, 1.66, 0);
     root.add(leftArm, rightArm);
-    this.buildArm(leftArm, orange, reflective, gloveMat, skin, -1);
-    this.buildArm(rightArm, orange, reflective, gloveMat, skin, 1);
+    this.buildArm(leftArm, orange, reflective, gloveMat, -1);
+    this.buildArm(rightArm, orange, reflective, gloveMat, 1);
 
     const leftLeg = new THREE.Group();
     const rightLeg = new THREE.Group();
@@ -391,7 +391,7 @@ export class PumpViewer {
     return { root, leftArm, rightArm, leftLeg, rightLeg, role };
   }
 
-  private buildArm(pivot: THREE.Group, orange: THREE.Material, reflective: THREE.Material, glove: THREE.Material, skin: THREE.Material, side: number): void {
+  private buildArm(pivot: THREE.Group, orange: THREE.Material, reflective: THREE.Material, glove: THREE.Material, side: number): void {
     this.cylinder(pivot, 0.13, 0.16, 0.43, [0, -0.23, 0], orange, "y", 20);
     this.cylinder(pivot, 0.115, 0.13, 0.12, [0, -0.44, 0], reflective, "y", 20);
     this.cylinder(pivot, 0.095, 0.11, 0.38, [0, -0.68, 0], orange, "y", 20);
@@ -407,11 +407,11 @@ export class PumpViewer {
     this.cylinder(pivot, 0.02, 0.025, 0.1, [side * 0.105, -1.17, 0.04], glove, "x", 8);
   }
 
-  private buildLeg(pivot: THREE.Group, orange: THREE.Material, reflective: THREE.Material, boot: THREE.Material): void {
+  private buildLeg(pivot: THREE.Group, orange: THREE.Material, reflective: THREE.Material, bootMaterial: THREE.Material): void {
     this.cylinder(pivot, 0.16, 0.18, 0.52, [0, -0.27, 0], orange, "y", 20);
     this.cylinder(pivot, 0.15, 0.16, 0.12, [0, -0.56, 0], reflective, "y", 20);
     this.cylinder(pivot, 0.13, 0.15, 0.35, [0, -0.79, 0], orange, "y", 20);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.17, 0.42), boot);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.17, 0.42), bootMaterial);
     boot.position.set(0, -1.02, 0.09);
     boot.castShadow = true;
     pivot.add(boot);
