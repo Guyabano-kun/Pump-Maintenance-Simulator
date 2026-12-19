@@ -4,7 +4,7 @@
 
 Engineering logic is independent of rendering, browser UI and asset format. The 3D scene displays equipment state; it does not own engineering rules.
 
-## Implemented vertical slice — 0.2.0
+## Implemented vertical slice — 0.2.1
 
 ### Equipment Model
 - src/core/domain.ts
@@ -25,11 +25,11 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 - The UI presents actions, but the state engine remains the enforcement point.
 
 ### Scenario Engine
-- src/scenarios/first-isolation.ts
-- First deterministic Training scenario contract: safe preparation and external inspection.
-- src/scenarios/technician-bearing-lubrication.ts
-- First Technician case: simulator-only evidence for a scenario-assumed oil-lubricated bearing arrangement.
-- Scenario data is separate from UI rendering.
+- src/scenarios/first-isolation.ts — safe preparation and external inspection.
+- src/scenarios/technician-cases.ts — registry of Technician diagnostic cases.
+- src/scenarios/technician-bearing-lubrication.ts — WNC-TEC-001, simulator-only oil-lubricated bearing arrangement.
+- src/scenarios/technician-coupling-misalignment.ts — WNC-TEC-002, simulator-only flexible coupling and alignment target.
+- Scenario data is separate from UI rendering. The browser selects a case and passes its data contract to the shared Diagnostic Engine.
 
 ### Diagnostic Engine
 - src/core/diagnostic-engine.ts
@@ -37,7 +37,8 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 - Requires all mandatory evidence checks before diagnosis.
 - Separates evidence collection, root-cause hypothesis selection and corrective-action decision.
 - Records diagnostic events and rejects premature or duplicate actions.
-- Does not assign real-world thresholds or claim a confirmed cause for the underlying lubricant loss.
+- Uses scenario definitions rather than case-specific branching in the engine.
+- Does not assign real-world thresholds or convert simulator observations into OEM acceptance criteria.
 
 ### 3D Adapter
 - src/viewer/pump-viewer.ts
@@ -49,7 +50,8 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 ### Browser Application
 - src/main.ts and src/style.css
 - Renders scenario instructions, task sequence, safety boundary, component evidence and event history.
-- Calls the domain engine and reflects its result.
+- Case selection resets the maintenance and diagnostic session to prevent evidence from one case carrying into another.
+- Calls the domain engines and reflects their results.
 
 ## Core components — planned extensions
 
