@@ -22,7 +22,7 @@ export class PumpViewer {
   private walkPhase = 0;
   private actionPulse = 0;
   private lastFrameTime = 0;
-  private readonly hallBounds = { minX: -11.5, maxX: 11.5, minZ: -21.5, maxZ: 21.5 };
+  private readonly hallBounds = { minX: -10.65, maxX: 10.65, minZ: -20.65, maxZ: 20.65 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
   private mentorActor: THREE.Group | null = null;
@@ -256,7 +256,7 @@ export class PumpViewer {
       const couplingGuard = this.box(train, [1.05, 0.85, 0.82], [0, 2.05, 2.45], brass);
       this.box(train, [0.13, 0.16, 0.72], [0, 2.48, 2.45], steel);
       const motor = new THREE.Group();
-      motor.position.set(0, 0.51, 3.55);
+      motor.position.set(0, 0.69, 3.55);
       train.add(motor);
       this.motorAnchors.push(motor);
       const fallbackMotor = this.cylinder(motor, 0.68, 0.68, 1.9, [0, 0.52, 0], motorBlue, "z", 40);
