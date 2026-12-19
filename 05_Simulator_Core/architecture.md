@@ -15,6 +15,7 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 ### Equipment State Engine
 - src/core/state-engine.ts
 - Owns the maintenance state and validates all state transitions.
+- Enforces pump stop, electrical isolation, process isolation, depressurisation, draining and zero-energy verification before access.
 - Rejects out-of-sequence actions without mutating state or event history.
 - Emits structured events for accepted transitions.
 
@@ -30,7 +31,8 @@ Engineering logic is independent of rendering, browser UI and asset format. The 
 
 ### 3D Adapter
 - src/viewer/pump-viewer.ts
-- Three.js owns geometry, camera, picking and exploded-view presentation only.
+- Three.js owns schematic geometry, camera, picking and exploded-view presentation only.
+- The schematic shaft axis is horizontal; the geometry is not CAD-derived or dimensionally accurate.
 - Stable component IDs connect visual objects to the equipment model.
 - No maintenance permissions, safety rules or equipment state transitions are implemented in the viewer.
 
