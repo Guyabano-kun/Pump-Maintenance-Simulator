@@ -561,7 +561,8 @@ export class PumpViewer {
     if (moving) {
       input.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
       const running = this.keys.has("shift");
-      const moveSpeed = running ? 5.2 : 2.4;\n      const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
+      const moveSpeed = running ? 5.2 : 2.4;
+      const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
       next.z = THREE.MathUtils.clamp(next.z, this.hallBounds.minZ, this.hallBounds.maxZ);
       // Maintain the left-side access aisle; do not allow walking through the pump plinths.
