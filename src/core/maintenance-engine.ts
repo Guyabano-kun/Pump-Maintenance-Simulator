@@ -1,4 +1,4 @@
-import type { MaintenanceAction, MaintenanceState } from "./domain";
+import type { MaintenanceAction } from "./domain";
 
 export interface MaintenanceTask {
   id: string;
@@ -19,9 +19,3 @@ export const ISOLATION_TASKS: MaintenanceTask[] = [
   { id: "T08", title: "External inspection", action: "INSPECT_EXTERNAL", instruction: "Inspect for leakage, corrosion, damage, looseness and abnormal condition.", critical: false }
 ];
 
-export function nextTask(state: MaintenanceState): MaintenanceTask | undefined {
-  const order: MaintenanceAction[] = ["STOP_PUMP", "ISOLATE_ELECTRICAL", "ISOLATE_PROCESS", "DEPRESSURISE", "DRAIN", "VERIFY_ZERO_ENERGY", "OPEN_GUARD", "INSPECT_EXTERNAL"];
-  const states: MaintenanceState[] = ["STOPPED", "ELECTRICALLY_ISOLATED", "PROCESS_ISOLATED", "DEPRESSURISED", "DRAINED", "ZERO_ENERGY_VERIFIED", "OPENED", "INSPECTED"];
-  const completed = states.indexOf(state);
-  return ISOLATION_TASKS.find((task, index) => index > completed);
-}
