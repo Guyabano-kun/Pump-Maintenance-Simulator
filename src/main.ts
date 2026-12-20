@@ -247,7 +247,9 @@ function perform(action: MaintenanceAction): void {
 
 function resetScenario(): void {
   engine.reset();
-  taskAccepted = false;\n  taskDialog.hidden = true;\n  approachHint.hidden = !playerNearTarget;
+  taskAccepted = false;
+  taskDialog.hidden = true;
+  approachHint.hidden = !playerNearTarget;
   diagnosticEngine.reset();
   diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
   diagnosticFeedbackClass = "feedback";
