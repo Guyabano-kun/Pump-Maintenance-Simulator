@@ -69,9 +69,27 @@ app.innerHTML = `
 `;
 
 const viewerHost = document.querySelector<HTMLElement>("#viewer")!;
+const taskDialog = document.querySelector<HTMLElement>("#task-dialog")!;
+const approachHint = document.querySelector<HTMLElement>("#approach-hint")!;
+const taskDialogTitle = document.querySelector<HTMLElement>("#task-dialog-title")!;
+const taskDialogDescription = document.querySelector<HTMLElement>("#task-dialog-description")!;
+const taskChoiceList = document.querySelector<HTMLElement>("#task-choice-list")!;
+const taskDialogFeedback = document.querySelector<HTMLElement>("#task-dialog-feedback")!;
+let taskAccepted = false;
+let playerNearTarget = false;
 const viewer = new PumpViewer(viewerHost, id => {
   selectedComponent = id;
   renderComponent();
+}, (near, label) => {
+  playerNearTarget = near;
+  approachHint.hidden = !near || taskAccepted;
+  if (near && !taskAccepted) {
+    taskDialogTitle.textContent = "Готовы принять задание?";
+    taskDialogDescription.textContent = `Целевой объект: ${label}. Подтвердите начало работы.`;
+    taskDialog.hidden = false;
+    taskChoiceList.innerHTML = "";
+    taskDialogFeedback.textContent = "";
+  } else if (!near && !taskAccepted) taskDialog.hidden = true;
 });
 const stateLabel = document.querySelector<HTMLElement>("#state-label")!;
 const tasksHost = document.querySelector<HTMLElement>("#tasks")!;
@@ -228,7 +246,8 @@ function perform(action: MaintenanceAction): void {
 }
 
 function resetScenario(): void {
-  engine.reset();\n  taskAccepted = false;\n  taskDialog.hidden = true;\n  approachHint.hidden = !playerNearTarget;
+  engine.reset();
+  taskAccepted = false;\n  taskDialog.hidden = true;\n  approachHint.hidden = !playerNearTarget;
   diagnosticEngine.reset();
   diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
   diagnosticFeedbackClass = "feedback";
