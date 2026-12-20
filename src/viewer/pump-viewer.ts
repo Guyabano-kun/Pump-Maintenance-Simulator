@@ -47,6 +47,7 @@ export class PumpViewer {
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void, onTaskApproach: (near: boolean, label: string) => void = () => undefined) {
     this.onSelect = onSelect;
     this.onTaskApproach = onTaskApproach;
+    this.activeScene = this.scene;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
     this.renderer.shadowMap.enabled = true;
@@ -392,13 +393,13 @@ export class PumpViewer {
     this.refreshDetailedTrainClone();
     const green = this.standard("#145d3c",0.62,0.34);
     const steel = this.standard("#66737a",0.72,0.42);
-    this.pipe(this.detailScene,[new THREE.Vector3(-1.55,3.65,-9),new THREE.Vector3(-1.55,3.65,-5),new THREE.Vector3(-1.55,3.65,0),new THREE.Vector3(-1.55,3.65,5),new THREE.Vector3(-1.55,3.65,9)],0.34,green);
-    this.pipe(this.detailScene,[new THREE.Vector3(1.55,2.75,-9),new THREE.Vector3(1.55,2.75,-5),new THREE.Vector3(1.55,2.75,0),new THREE.Vector3(1.55,2.75,5),new THREE.Vector3(1.55,2.75,9)],0.28,green);
+    this.pipe(this.detailScene,[new THREE.Vector3(-1.55,3.65,-10.5),new THREE.Vector3(-1.55,3.65,-5),new THREE.Vector3(-1.55,3.65,0),new THREE.Vector3(-1.55,3.65,5),new THREE.Vector3(-1.55,3.65,9)],0.34,green);
+    this.pipe(this.detailScene,[new THREE.Vector3(1.55,2.75,-10.5),new THREE.Vector3(1.55,2.75,-5),new THREE.Vector3(1.55,2.75,0),new THREE.Vector3(1.55,2.75,5),new THREE.Vector3(1.55,2.75,9)],0.28,green);
     this.box(this.detailScene,[14,5.8,0.22],[0,2.9,-9.5],this.standard("#d8dcda",0.12,0.82),false);
     for (const [x,y] of [[-1.55,3.65],[1.55,2.75]] as const) this.cylinder(this.detailScene,0.48,0.48,0.45,[x,y,-9.5],steel,"z",32);
-    this.box(this.detailScene,[0.65,0.12,10],[3.9,4.9,0],steel,false);
-    this.box(this.detailScene,[0.12,0.12,10],[3.58,4.9,0],steel,false);
-    this.box(this.detailScene,[0.12,0.12,10],[4.22,4.9,0],steel,false);
+    this.box(this.detailScene,[0.65,0.12,19],[3.9,4.9,0],steel,false);
+    this.box(this.detailScene,[0.12,0.12,19],[3.58,4.9,0],steel,false);
+    this.box(this.detailScene,[0.12,0.12,19],[4.22,4.9,0],steel,false);
   }
 
   private refreshDetailedTrainClone(): void {
