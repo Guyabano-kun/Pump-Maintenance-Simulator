@@ -21,6 +21,7 @@ async function approachPumpAndAccept(page: import("@playwright/test").Page): Pro
   await expect(canvas).toBeVisible();
 
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowRight", bubbles: true })));
+  await expect.poll(() => page.locator("#viewer").getAttribute("data-player-x")).not.toBe("-8.50");
   await page.waitForTimeout(3600);
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowRight", bubbles: true })));
 
