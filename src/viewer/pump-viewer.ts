@@ -806,6 +806,9 @@ export class PumpViewer {
     this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
     this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * (running ? 0.035 : 0.018) : 0);
     this.updateMentorFollow(delta, moving);
+    this.host.dataset.playerX = this.camera.position.x.toFixed(2);
+    this.host.dataset.playerZ = this.camera.position.z.toFixed(2);
+    this.host.dataset.playerKeys = [...this.keys].join(",");
     const distanceToTask = Math.hypot(this.camera.position.x - this.taskTarget.x, this.camera.position.z - this.taskTarget.z);
     const near = distanceToTask <= 3.6;
     if (near !== this.inTaskZone) { this.inTaskZone = near; this.onTaskApproach(near, this.taskTargetLabel); }
