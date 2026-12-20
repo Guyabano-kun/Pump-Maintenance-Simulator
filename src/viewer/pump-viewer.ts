@@ -907,7 +907,7 @@ export class PumpViewer {
     requestAnimationFrame(this.animate);
     if (time - this.lastFrameTime < 33) return;
     this.lastFrameTime = time;
-    const delta = Math.min(this.clock.getDelta(), 0.05);
+    const delta = Math.min(this.clock.getDelta(), 0.2);
     if (!this.detailViewActive) this.updatePlayer(delta);
     this.renderer.render(this.activeScene, this.camera);
   };
