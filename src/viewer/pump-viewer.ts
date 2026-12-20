@@ -381,46 +381,177 @@ export class PumpViewer {
   }
 
 
+  /**
+   * Close-up scene assembled from the canonical representative train.
+   * The overview train and this view use the same source hierarchy; the close-up
+   * is a scene instance, not a second independently authored pump geometry.
+   * All dimensions are visual SIMULATOR-ASSUMPTIONS, not OEM dimensions.
+   */
   private buildDetailedEquipmentScene(): void {
     this.detailScene.background = new THREE.Color("#c7d0d3");
     this.detailScene.add(new THREE.HemisphereLight(0xeaf4ff, 0x59616a, 1.9));
+
     const key = new THREE.DirectionalLight(0xffedcf, 3.1);
-    key.position.set(-7, 12, -8); key.castShadow = true; this.detailScene.add(key);
-    const fill = new THREE.DirectionalLight(0xd6e8f5, 0.8);
-    fill.position.set(8, 6, 8); this.detailScene.add(fill);
-    this.box(this.detailScene, [15,0.22,19], [0,-0.12,0], this.standard("#aeb2b2",0.08,0.88), false);
+    key.position.set(-7, 12, 8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    this.detailScene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xd6e8f5, 0.9);
+    fill.position.set(8, 6, 8);
+    this.detailScene.add(fill);
+
+    const concrete = this.standard("#aeb2b2", 0.08, 0.9);
+    const wall = this.standard("#d8dcda", 0.12, 0.82);
+    const steel = this.standard("#66737a", 0.72, 0.42);
+    const suctionGreen = this.standard("#176b43", 0.62, 0.34);
+    const dischargeGreen = this.standard("#287b50", 0.62, 0.34);
+    const cableMaterial = this.standard("#252d32", 0.18, 0.72);
+    const marking = this.standard("#d6b64d", 0.08, 0.72);
+
+    // Concrete floor and local equipment bay.
+    this.box(this.detailScene, [18, 0.24, 25], [0, -0.12, 0], concrete, false);
+    this.box(this.detailScene, [0.035, 0.012, 21], [-7.7, 0.012, 0], marking, false);
+    this.box(this.detailScene, [0.035, 0.012, 21], [7.7, 0.012, 0], marking, false);
+
+    // Reuse the same representative pump-train source used in the overview.
     this.refreshDetailedTrainClone();
-    const green = this.standard("#145d3c",0.62,0.34);
-    const steel = this.standard("#66737a",0.72,0.42);
-    this.pipe(this.detailScene,[new THREE.Vector3(-1.55,3.65,-10.5),new THREE.Vector3(-1.55,3.65,-5),new THREE.Vector3(-1.55,3.65,0),new THREE.Vector3(-1.55,3.65,5),new THREE.Vector3(-1.55,3.65,9)],0.34,green);
-    this.pipe(this.detailScene,[new THREE.Vector3(1.55,2.75,-10.5),new THREE.Vector3(1.55,2.75,-5),new THREE.Vector3(1.55,2.75,0),new THREE.Vector3(1.55,2.75,5),new THREE.Vector3(1.55,2.75,9)],0.28,green);
-    this.box(this.detailScene,[14,5.8,0.22],[0,2.9,-9.5],this.standard("#d8dcda",0.12,0.82),false);
-    for (const [x,y] of [[-1.55,3.65],[1.55,2.75]] as const) this.cylinder(this.detailScene,0.48,0.48,0.45,[x,y,-9.5],steel,"z",32);
-    this.box(this.detailScene,[0.65,0.12,19],[3.9,4.9,0],steel,false);
-    this.box(this.detailScene,[0.12,0.12,19],[3.58,4.9,0],steel,false);
-    this.box(this.detailScene,[0.12,0.12,19],[4.22,4.9,0],steel,false);
+    if (this.detailTrainModel) {
+      // The overview layout applies a 0.78 presentation scale. The close-up
+      // uses the source train's unscaled local geometry and lifts the plinth
+      // clear of the floor. No geometry is dimensioned as OEM-accurate.
+      this.detailTrainModel.position.set(0, 0.30, 0);
+      this.detailTrainModel.scale.setScalar(1);
+      this.detailTrainModel.updateMatrixWorld(true);
+    }
+
+    // Continuous suction and discharge headers. Their elevations are derived
+    // from the representative branch-riser endpoints in the train hierarchy.
+    const suctionY = 3.95;
+    const dischargeY = 3.05;
+    const headerStart = -12.0;
+    const headerEnd = 12.0;
+    this.pipe(this.detailScene, [
+      new THREE.Vector3(-1.55, suctionY, headerStart),
+      new THREE.Vector3(-1.55, suctionY, -6),
+      new THREE.Vector3(-1.55, suctionY, 0),
+      new THREE.Vector3(-1.55, suctionY, 6),
+      new THREE.Vector3(-1.55, suctionY, headerEnd)
+    ], 0.34, suctionGreen);
+    this.pipe(this.detailScene, [
+      new THREE.Vector3(1.55, dischargeY, headerStart),
+      new THREE.Vector3(1.55, dischargeY, -6),
+      new THREE.Vector3(1.55, dischargeY, 0),
+      new THREE.Vector3(1.55, dischargeY, 6),
+      new THREE.Vector3(1.55, dischargeY, headerEnd)
+    ], 0.28, dischargeGreen);
+
+    // Representative flanged wall penetrations. The wall is split around the
+    // two sleeves so that the pipes visibly pass through it rather than stop
+    // against a solid wall or float in front of it.
+    const wallZ = -10.75;
+    this.box(this.detailScene, [5.0, 6.2, 0.24], [-4.5, 3.1, wallZ], wall, false);
+    this.box(this.detailScene, [5.0, 6.2, 0.24], [4.5, 3.1, wallZ], wall, false);
+    this.box(this.detailScene, [4.0, 1.0, 0.24], [0, 5.7, wallZ], wall, false);
+    this.box(this.detailScene, [4.0, 1.0, 0.24], [0, 0.5, wallZ], wall, false);
+
+    for (const [x, y, radius] of [
+      [-1.55, suctionY, 0.42],
+      [1.55, dischargeY, 0.36]
+    ] as const) {
+      this.cylinder(this.detailScene, radius, radius, 0.5, [x, y, wallZ], steel, "z", 40);
+      this.cylinder(this.detailScene, radius * 0.76, radius * 0.76, 0.54, [x, y, wallZ], concrete, "z", 40);
+      // Visible flange ring at the process-side face.
+      this.cylinder(this.detailScene, radius * 1.18, radius * 1.18, 0.12, [x, y, wallZ + 0.33], steel, "z", 40);
+      for (let bolt = 0; bolt < 8; bolt++) {
+        const angle = (Math.PI * 2 * bolt) / 8;
+        this.cylinder(
+          this.detailScene, 0.035, 0.035, 0.14,
+          [x + Math.cos(angle) * radius * 0.98, y + Math.sin(angle) * radius * 0.98, wallZ + 0.34],
+          marking, "z", 10
+        );
+      }
+    }
+
+    // Pipe shoes and support frames. These are visual support concepts only;
+    // actual support loads, spans and thermal flexibility are not modelled.
+    for (const z of [-8.2, 8.2]) {
+      for (const [x, y, width] of [
+        [-1.55, suctionY, 0.72],
+        [1.55, dischargeY, 0.62]
+      ] as const) {
+        this.box(this.detailScene, [0.16, y - 0.78, 0.16], [x, (y + 0.78) / 2, z], steel);
+        this.box(this.detailScene, [width, 0.12, 0.62], [x, y - 0.18, z], steel);
+        this.box(this.detailScene, [0.72, 0.12, 0.72], [x, 0.36, z], steel);
+      }
+    }
+
+    // Cable ladder on the motor side, supported independently of the process
+    // piping. A continuous cable route connects the motor terminal area to
+    // the tray and continues through a separate wall penetration.
+    const trayX = 3.65;
+    const trayY = 4.65;
+    this.box(this.detailScene, [0.82, 0.10, 22], [trayX, trayY, 0], steel, false);
+    this.box(this.detailScene, [0.10, 0.16, 22], [trayX - 0.36, trayY + 0.10, 0], steel, false);
+    this.box(this.detailScene, [0.10, 0.16, 22], [trayX + 0.36, trayY + 0.10, 0], steel, false);
+    for (let z = -10.5; z <= 10.5; z += 0.65) {
+      this.box(this.detailScene, [0.72, 0.035, 0.045], [trayX, trayY + 0.08, z], concrete, false);
+    }
+    for (const z of [-8.5, -2.8, 2.8, 8.5]) {
+      this.box(this.detailScene, [0.12, trayY - 0.48, 0.12], [trayX, (trayY + 0.48) / 2, z], steel);
+      this.box(this.detailScene, [0.58, 0.12, 0.58], [trayX, 0.36, z], steel);
+    }
+
+    // Motor cable termination / local junction box, then a routed cable up to
+    // the ladder. This is a visual training representation, not a wiring design.
+    this.box(this.detailScene, [0.48, 0.34, 0.38], [0.72, 2.85, 3.55], steel);
+    this.pipe(this.detailScene, [
+      new THREE.Vector3(0.72, 2.85, 3.55),
+      new THREE.Vector3(1.15, 3.0, 3.55),
+      new THREE.Vector3(1.55, 3.55, 3.55),
+      new THREE.Vector3(2.15, 4.15, 3.55),
+      new THREE.Vector3(trayX, trayY, 3.55)
+    ], 0.075, cableMaterial);
+    this.pipe(this.detailScene, [
+      new THREE.Vector3(trayX, trayY, 3.55),
+      new THREE.Vector3(trayX, trayY, 0),
+      new THREE.Vector3(trayX, trayY, -6),
+      new THREE.Vector3(trayX, trayY, wallZ)
+    ], 0.065, cableMaterial);
+
+    // Separate cable-wall sleeve, positioned above and clear of process sleeves.
+    this.cylinder(this.detailScene, 0.16, 0.16, 0.5, [trayX, trayY, wallZ], steel, "z", 24);
+    this.cylinder(this.detailScene, 0.10, 0.10, 0.54, [trayX, trayY, wallZ], cableMaterial, "z", 24);
+
+    // Camera-facing orientation markers and modest local lighting context.
+    this.box(this.detailScene, [0.8, 0.025, 0.08], [0, 0.02, 10.8], marking, false);
   }
 
   private refreshDetailedTrainClone(): void {
     if (!this.firstTrainModel) return;
     if (this.detailTrainModel) this.detailScene.remove(this.detailTrainModel);
     this.detailTrainModel = this.firstTrainModel.clone(true);
-    this.detailTrainModel.position.set(0,0,0);
-    this.detailTrainModel.scale.setScalar(1.0);
+    this.detailTrainModel.name = "WNC-REP-001 canonical train instance — detail view";
+    this.detailTrainModel.position.set(0, 0.30, 0);
+    this.detailTrainModel.scale.setScalar(1);
     this.detailScene.add(this.detailTrainModel);
   }
 
   enterDetailedEquipmentView(): void {
     if (this.detailViewActive) return;
-    this.savedPlayerPose = {position:this.camera.position.clone(),yaw:this.yaw,pitch:this.pitch};
+    this.savedPlayerPose = {
+      position: this.camera.position.clone(),
+      yaw: this.yaw,
+      pitch: this.pitch
+    };
     this.detailViewActive = true;
     this.activeScene = this.detailScene;
     this.keys.clear();
-    this.camera.position.set(8.5,5.4,8.5);
-    this.camera.lookAt(0,1.6,0);
+    this.camera.position.set(10.5, 7.0, 11.5);
+    this.camera.lookAt(0, 2.0, 0);
+    this.camera.rotation.order = "YXZ";
     this.yaw = this.camera.rotation.y;
     this.pitch = this.camera.rotation.x;
-    this.camera.rotation.order = "YXZ";
     this.resize();
   }
 
@@ -432,7 +563,7 @@ export class PumpViewer {
       this.camera.position.copy(this.savedPlayerPose.position);
       this.yaw = this.savedPlayerPose.yaw;
       this.pitch = this.savedPlayerPose.pitch;
-      this.camera.rotation.set(this.pitch,this.yaw,0,"YXZ");
+      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
     }
     this.savedPlayerPose = null;
     this.resize();
