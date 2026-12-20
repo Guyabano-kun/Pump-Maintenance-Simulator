@@ -565,7 +565,7 @@ export class PumpViewer {
     const forwardInput = Number(this.keys.has("ArrowUp") || this.keys.has("KeyW")) - Number(this.keys.has("ArrowDown") || this.keys.has("KeyS"));
     const sideInput = Number(this.keys.has("ArrowRight") || this.keys.has("KeyD")) - Number(this.keys.has("ArrowLeft") || this.keys.has("KeyA"));
     const turnInput = Number(this.keys.has("KeyE")) - Number(this.keys.has("KeyQ"));
-    if (!this.pointerLocked && turnInput !== 0) {
+    if (turnInput !== 0) {
       this.yaw -= turnInput * 1.8 * delta;
       this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
     }
