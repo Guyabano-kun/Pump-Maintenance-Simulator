@@ -298,11 +298,11 @@ export class PumpViewer {
       this.pipe(train, [
         new THREE.Vector3(-1.55, 0.82, -5.0),
         new THREE.Vector3(-1.55, 2.1, -5.0),
-        new THREE.Vector3(-1.55, 6.64, -5.0)
+        new THREE.Vector3(-1.55, 3.65, -5.0)
       ], 0.18, this.standard("#145d3c", 0.58, 0.32));
       this.pipe(train, [
         new THREE.Vector3(1.55, 2.5, -2.0),
-        new THREE.Vector3(1.55, 5.0, -2.0)
+        new THREE.Vector3(1.55, 2.75, -2.0)
       ], 0.18, this.standard("#145d3c", 0.58, 0.32));
       // Valve bodies, handwheels, flanges and supports.
       this.cylinder(train, 0.34, 0.34, 0.45, [-1.55, 1.0, -3.0], darkSteel, "z");
@@ -350,18 +350,18 @@ export class PumpViewer {
     // Two continuous station headers; each train branch physically intersects its header.
     const greenHeader = this.standard("#145d3c", 0.62, 0.34);
     this.pipe(equipmentRoot, [
-      new THREE.Vector3(-0.05, 3.65, 20.8),
+      new THREE.Vector3(-0.05, 3.65, 21.8),
       new THREE.Vector3(-0.05, 3.65, 10),
       new THREE.Vector3(-0.05, 3.65, 0),
       new THREE.Vector3(-0.05, 3.65, -10),
-      new THREE.Vector3(-0.05, 3.65, -20.8)
+      new THREE.Vector3(-0.05, 3.65, -21.8)
     ], 0.42, greenHeader);
     this.pipe(equipmentRoot, [
-      new THREE.Vector3(3.05, 2.75, 20.8),
+      new THREE.Vector3(3.05, 2.75, 21.8),
       new THREE.Vector3(3.05, 2.75, 10),
       new THREE.Vector3(3.05, 2.75, 0),
       new THREE.Vector3(3.05, 2.75, -10),
-      new THREE.Vector3(3.05, 2.75, -20.8)
+      new THREE.Vector3(3.05, 2.75, -21.8)
     ], 0.32, greenHeader);
     for (const z of [-18, -9, 0, 9, 18]) {
       this.box(equipmentRoot, [0.16, 3.0, 0.16], [-0.05, 1.9, z], darkSteel);
