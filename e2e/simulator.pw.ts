@@ -20,13 +20,14 @@ async function approachPumpAndAccept(page: import("@playwright/test").Page): Pro
   const canvas = page.locator("#viewer canvas");
   await expect(canvas).toBeVisible();
 
-  await page.keyboard.down("d");
-  await page.waitForTimeout(4200);
-  await page.keyboard.up("d");
+  await page.locator("body").click({ position: { x: 4, y: 4 } });
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(3600);
+  await page.keyboard.up("ArrowRight");
 
-  await page.keyboard.down("w");
-  await page.waitForTimeout(850);
-  await page.keyboard.up("w");
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(900);
+  await page.keyboard.up("ArrowUp");
 
   await expect(page.locator("#task-dialog")).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "Да, принять задание" }).click();
@@ -67,7 +68,7 @@ test("first-person simulator completes isolation and lubrication diagnostic", as
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Симулятор обслуживания насосов" })).toBeVisible();
   await expect(page.locator("#viewer canvas")).toBeVisible();
-  await expect(page.locator("#state-label")).toHaveText("РАБОТА");
+  await expect(page.locator("#state-label")).toHaveText("OPERATING");
   await expect(page.locator("#tasks .task")).toHaveCount(8);
 
   await approachPumpAndAccept(page);
