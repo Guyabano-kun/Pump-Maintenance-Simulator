@@ -41,6 +41,7 @@ export class PumpViewer {
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void, onTaskApproach: (near: boolean, label: string) => void = () => undefined) {
     this.onSelect = onSelect;
     this.onTaskApproach = onTaskApproach;
+    this.onTaskApproach = onTaskApproach;
     this.fullscreenElement = host;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
@@ -547,24 +548,27 @@ export class PumpViewer {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
-    const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "shift"].includes(key)) {
+    const code = event.code;
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyQ","KeyE","ShiftLeft","ShiftRight"].includes(code)) {
       event.preventDefault();
-      this.keys.add(key);
+      this.keys.add(code);
     }
   };
 
-  private handleKeyUp = (event: KeyboardEvent): void => {
-    this.keys.delete(event.key.toLowerCase());
-  };
+  private handleKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.code); };
 
   private clearKeys = (): void => {
     this.keys.clear();
   };
 
   private updatePlayer(delta: number): void {
-    const forwardInput = Number(this.keys.has("arrowup") || this.keys.has("w")) - Number(this.keys.has("arrowdown") || this.keys.has("s"));
-    const sideInput = Number(this.keys.has("arrowright") || this.keys.has("d")) - Number(this.keys.has("arrowleft") || this.keys.has("a"));
+    const forwardInput = Number(this.keys.has("ArrowUp") || this.keys.has("KeyW")) - Number(this.keys.has("ArrowDown") || this.keys.has("KeyS"));
+    const sideInput = Number(this.keys.has("ArrowRight") || this.keys.has("KeyD")) - Number(this.keys.has("ArrowLeft") || this.keys.has("KeyA"));
+    const turnInput = Number(this.keys.has("KeyE")) - Number(this.keys.has("KeyQ"));
+    if (!this.pointerLocked && turnInput !== 0) {
+      this.yaw -= turnInput * 1.8 * delta;
+      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+    }
     const input = new THREE.Vector3(sideInput, 0, -forwardInput);
     const moving = input.lengthSq() > 0;
     if (moving) {
