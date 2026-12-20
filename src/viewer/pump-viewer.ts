@@ -22,6 +22,12 @@ export class PumpViewer {
   private walkPhase = 0;
   private actionPulse = 0;
   private lastFrameTime = 0;
+  private taskMarker: THREE.Group | null = null;
+  private taskTarget = new THREE.Vector3(1.5, 0, 14.25);
+  private taskTargetLabel = "Насосный агрегат";
+  private inTaskZone = false;
+  private readonly onTaskApproach: (near: boolean, label: string) => void;
+  private readonly fullscreenElement: HTMLElement;
   private readonly hallBounds = { minX: -10.65, maxX: 10.65, minZ: -20.65, maxZ: 20.65 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
@@ -32,8 +38,10 @@ export class PumpViewer {
   private exploded = false;
   private readonly onSelect: (id: ComponentId | null) => void;
 
-  constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void) {
+  constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void, onTaskApproach: (near: boolean, label: string) => void = () => undefined) {
     this.onSelect = onSelect;
+    this.onTaskApproach = onTaskApproach;
+    this.fullscreenElement = host;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
     this.renderer.shadowMap.enabled = true;
@@ -65,6 +73,7 @@ export class PumpViewer {
     this.fallbackHall = this.buildPumpHouse();
     this.buildInteriorWalls();
     this.buildPumpTrains();
+    this.buildTaskMarker();
     this.fallbackMentor = this.buildMentor();
 
     this.buildFirstPersonArms();
@@ -382,7 +391,7 @@ export class PumpViewer {
     this.componentGroups.set(id, group);
   }
 
-  private buildMentor(): THREE.Group {
+  private buildTaskMarker(): void {\n    const marker = new THREE.Group();\n    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.055, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffc857 }));\n    ring.rotation.x = Math.PI / 2;\n    marker.add(ring);\n    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), new THREE.MeshBasicMaterial({ color: 0xffc857, transparent: true, opacity: 0.65 }));\n    beam.position.y = 1.0; marker.add(beam);\n    marker.position.set(this.taskTarget.x, 0.06, this.taskTarget.z);\n    this.taskMarker = marker; this.scene.add(marker);\n  }\n\n  setTaskTarget(label: string): void { this.taskTargetLabel = label; if (this.taskMarker) this.taskMarker.visible = true; }\n\n  private buildMentor(): THREE.Group {
     const mentor = new THREE.Group();
     mentor.name = "Mentor technician";
     const orange = this.standard("#d96a20", 0.04, 0.78);
@@ -560,7 +569,7 @@ export class PumpViewer {
     const moving = input.lengthSq() > 0;
     if (moving) {
       input.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
-      const running = this.keys.has("shift");
+      const running = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
       const moveSpeed = running ? 5.2 : 2.4;
       const next = this.camera.position.clone().addScaledVector(input, moveSpeed * delta);
       next.x = THREE.MathUtils.clamp(next.x, this.hallBounds.minX, this.hallBounds.maxX);
@@ -570,7 +579,7 @@ export class PumpViewer {
       if (!insideEquipment) this.camera.position.set(next.x, 1.68, next.z);
       this.walkPhase += delta * (running ? 14 : 8.5);
     }
-    const running = this.keys.has("shift");
+    const running = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
     const stride = moving ? Math.sin(this.walkPhase) : 0;
     this.leftHand.position.y = -0.04 + stride * 0.035 + this.actionPulse * 0.12;
     this.rightHand.position.y = -0.04 - stride * 0.035 + this.actionPulse * 0.12;
@@ -579,6 +588,10 @@ export class PumpViewer {
     this.actionPulse = Math.max(0, this.actionPulse - delta * 2.4);
     this.hands.position.y = -0.04 + (moving ? Math.abs(Math.sin(this.walkPhase * 2)) * (running ? 0.035 : 0.018) : 0);
     this.updateMentorFollow(delta, moving);
+    const distanceToTask = Math.hypot(this.camera.position.x - this.taskTarget.x, this.camera.position.z - this.taskTarget.z);
+    const near = distanceToTask <= 3.6;
+    if (near !== this.inTaskZone) { this.inTaskZone = near; this.onTaskApproach(near, this.taskTargetLabel); }
+    if (this.taskMarker) { this.taskMarker.position.y = 0.06 + Math.sin(performance.now() * 0.003) * 0.06; }
   }
 
   private updateMentorFollow(delta: number, playerMoving: boolean): void {
@@ -651,7 +664,7 @@ export class PumpViewer {
     }
   }
 
-  private resize = (): void => {
+  dispose(): void {\n    window.removeEventListener("keydown", this.handleKeyDown);\n    window.removeEventListener("keyup", this.handleKeyUp);\n    window.removeEventListener("blur", this.clearKeys);\n    window.removeEventListener("resize", this.resize);\n    document.removeEventListener("mousemove", this.handleMouseMove);\n    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);\n    this.renderer.dispose();\n  }\n\n  private resize = (): void => {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.camera.aspect = width / height;
