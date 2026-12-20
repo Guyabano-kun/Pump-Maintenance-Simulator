@@ -9,6 +9,7 @@ export class PumpViewer {
   private readonly detailScene = new THREE.Scene();
   private activeScene: THREE.Scene;
   private firstTrainModel: THREE.Group | null = null;
+  private detailTrainModel: THREE.Group | null = null;
   private detailViewActive = false;
   private savedPlayerPose: { position: THREE.Vector3; yaw: number; pitch: number } | null = null;
   private readonly camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -46,8 +47,6 @@ export class PumpViewer {
   constructor(private readonly host: HTMLElement, onSelect: (id: ComponentId | null) => void, onTaskApproach: (near: boolean, label: string) => void = () => undefined) {
     this.onSelect = onSelect;
     this.onTaskApproach = onTaskApproach;
-    this.onTaskApproach = onTaskApproach;
-    this.fullscreenElement = host;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
     this.renderer.shadowMap.enabled = true;
@@ -380,6 +379,64 @@ export class PumpViewer {
     this.scene.add(equipmentRoot);
   }
 
+
+  private buildDetailedEquipmentScene(): void {
+    this.detailScene.background = new THREE.Color("#c7d0d3");
+    this.detailScene.add(new THREE.HemisphereLight(0xeaf4ff, 0x59616a, 1.9));
+    const key = new THREE.DirectionalLight(0xffedcf, 3.1);
+    key.position.set(-7, 12, -8); key.castShadow = true; this.detailScene.add(key);
+    const fill = new THREE.DirectionalLight(0xd6e8f5, 0.8);
+    fill.position.set(8, 6, 8); this.detailScene.add(fill);
+    this.box(this.detailScene, [15,0.22,19], [0,-0.12,0], this.standard("#aeb2b2",0.08,0.88), false);
+    this.refreshDetailedTrainClone();
+    const green = this.standard("#145d3c",0.62,0.34);
+    const steel = this.standard("#66737a",0.72,0.42);
+    this.pipe(this.detailScene,[new THREE.Vector3(-1.55,3.65,-9),new THREE.Vector3(-1.55,3.65,-5),new THREE.Vector3(-1.55,3.65,0),new THREE.Vector3(-1.55,3.65,5),new THREE.Vector3(-1.55,3.65,9)],0.34,green);
+    this.pipe(this.detailScene,[new THREE.Vector3(1.55,2.75,-9),new THREE.Vector3(1.55,2.75,-5),new THREE.Vector3(1.55,2.75,0),new THREE.Vector3(1.55,2.75,5),new THREE.Vector3(1.55,2.75,9)],0.28,green);
+    this.box(this.detailScene,[14,5.8,0.22],[0,2.9,-9.5],this.standard("#d8dcda",0.12,0.82),false);
+    for (const [x,y] of [[-1.55,3.65],[1.55,2.75]] as const) this.cylinder(this.detailScene,0.48,0.48,0.45,[x,y,-9.5],steel,"z",32);
+    this.box(this.detailScene,[0.65,0.12,10],[3.9,4.9,0],steel,false);
+    this.box(this.detailScene,[0.12,0.12,10],[3.58,4.9,0],steel,false);
+    this.box(this.detailScene,[0.12,0.12,10],[4.22,4.9,0],steel,false);
+  }
+
+  private refreshDetailedTrainClone(): void {
+    if (!this.firstTrainModel) return;
+    if (this.detailTrainModel) this.detailScene.remove(this.detailTrainModel);
+    this.detailTrainModel = this.firstTrainModel.clone(true);
+    this.detailTrainModel.position.set(0,0,0);
+    this.detailTrainModel.scale.setScalar(0.78);
+    this.detailScene.add(this.detailTrainModel);
+  }
+
+  enterDetailedEquipmentView(): void {
+    if (this.detailViewActive) return;
+    this.savedPlayerPose = {position:this.camera.position.clone(),yaw:this.yaw,pitch:this.pitch};
+    this.detailViewActive = true;
+    this.activeScene = this.detailScene;
+    this.keys.clear();
+    this.camera.position.set(8.5,5.4,8.5);
+    this.camera.lookAt(0,1.6,0);
+    this.yaw = this.camera.rotation.y;
+    this.pitch = this.camera.rotation.x;
+    this.camera.rotation.order = "YXZ";
+    this.resize();
+  }
+
+  returnToPumpHouseView(): void {
+    if (!this.detailViewActive) return;
+    this.detailViewActive = false;
+    this.activeScene = this.scene;
+    if (this.savedPlayerPose) {
+      this.camera.position.copy(this.savedPlayerPose.position);
+      this.yaw = this.savedPlayerPose.yaw;
+      this.pitch = this.savedPlayerPose.pitch;
+      this.camera.rotation.set(this.pitch,this.yaw,0,"YXZ");
+    }
+    this.savedPlayerPose = null;
+    this.resize();
+  }
+
   private registerComponent(id: ComponentId, mesh: THREE.Object3D): void {
     const parent = mesh.parent;
     if (!parent) return;
@@ -518,6 +575,7 @@ export class PumpViewer {
         anchor.children.forEach(child => { if (child.name === "fallback-motor-body" || child.name === "") child.visible = false; });
         anchor.add(model);
       });
+      this.refreshDetailedTrainClone();
     } catch (error) {
       console.warn("External motor model unavailable; keeping representative driver geometry.", error);
     }
@@ -711,7 +769,7 @@ export class PumpViewer {
     if (time - this.lastFrameTime < 33) return;
     this.lastFrameTime = time;
     const delta = Math.min(this.clock.getDelta(), 0.05);
-    this.updatePlayer(delta);
-    this.renderer.render(this.scene, this.camera);
+    if (!this.detailViewActive) this.updatePlayer(delta);
+    this.renderer.render(this.activeScene, this.camera);
   };
 }
