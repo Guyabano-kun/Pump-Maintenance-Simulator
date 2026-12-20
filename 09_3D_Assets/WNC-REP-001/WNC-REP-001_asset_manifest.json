@@ -1,0 +1,36 @@
+{
+  "asset_id": "WNC-REP-001",
+  "name": "Representative WNC BB5 pump train on common baseplate and concrete foundation",
+  "revision": "0.1",
+  "status": "visual_concept",
+  "fidelity": "representative_family_level",
+  "source_reference": {
+    "title": "Worthington WNC User Instructions",
+    "document_number": "PCN 87900030",
+    "date": "June 2014",
+    "evidence_class": "OEM-CONFIRMED family description; not a unit-specific drawing"
+  },
+  "units": "metres",
+  "axes": {"x": "shaft_axis", "y": "vertical", "z": "transverse"},
+  "nominal_envelope_assumptions_m": {"foundation_x": 6.4, "foundation_y": 0.62, "foundation_z": 2.55, "overall_height": 2.681},
+  "included_component_groups": [
+    "concrete_foundation", "non_shrink_grout", "common_baseplate", "baseplate_rails_and_cross_members",
+    "anchor_bolts_washers_nuts", "pump_feet", "barrel_casing", "barrel_end_flanges",
+    "cartridge_end_cover", "representative_bearing_housings", "representative_radial_nozzles",
+    "shaft_stub", "spacer_coupling", "coupling_guard", "generic_electric_motor",
+    "motor_terminal_box", "motor_cooling_fins", "lifting_lugs", "nameplates"
+  ],
+  "unknown_or_unvalidated": [
+    "pump tag and purchased configuration", "stage count", "actual nozzle orientation",
+    "bearing types and locations", "mechanical seal type and seal plan", "shaft and rotor dimensions",
+    "coupling type and spacer length", "motor rating and frame size", "materials",
+    "foundation loads and reinforcement", "anchor design", "grout specification",
+    "alignment tolerances", "all unit-specific dimensions"
+  ],
+  "limitations": [
+    "Not exact OEM geometry",
+    "Not drawing-derived",
+    "Not suitable for construction, installation, maintenance planning or dimensional acceptance",
+    "All geometry and dimensions are SIMULATOR-ASSUMPTIONS"
+  ]
+}
