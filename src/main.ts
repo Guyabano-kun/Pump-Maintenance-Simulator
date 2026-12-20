@@ -16,7 +16,7 @@ let activeCase = TECHNICIAN_CASES[0];
 let diagnosticEngine = new DiagnosticEngine(activeCase);
 const scoringEngine = new ScoringEngine();
 let selectedComponent: ComponentId | null = null;
-let diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
+let diagnosticFeedback = "Завершите безопасную изоляцию и внешний осмотр, чтобы перейти к диагностике.";
 let diagnosticFeedbackClass = "feedback";
 
 app.innerHTML = `
@@ -35,7 +35,7 @@ app.innerHTML = `
       <div class="scenario-head"><span class="eyebrow">УЧЕБНОЕ ЗАДАНИЕ · ${FIRST_ISOLATION_SCENARIO.id}</span><h2>${FIRST_ISOLATION_SCENARIO.title}</h2><p>${FIRST_ISOLATION_SCENARIO.objective}</p></div>
       <div class="safety-banner"><strong>Границы безопасности</strong><p>Это учебный тренажёр, а не утверждённая рабочая инструкция. На реальном объекте применяются процедуры изоляции, наряд-допуск и требования площадки.</p></div>
       <div class="condition-report">
-        <div class="eyebrow">TECHNICIAN CASE SELECTION</div>
+        <div class="eyebrow">ВЫБОР ДИАГНОСТИЧЕСКОГО СЦЕНАРИЯ</div>
         <select id="case-select" class="case-selector">
           ${TECHNICIAN_CASES.map(item => `<option value="${item.id}">${item.id} · ${item.title}</option>`).join("")}
         </select>
@@ -43,26 +43,26 @@ app.innerHTML = `
       </div>
       <div class="section-title"><h3>Последовательность работ</h3><span id="progress">0 / ${ISOLATION_TASKS.length}</span></div>
       <div id="tasks" class="task-list"></div>
-      <div id="feedback" class="feedback" aria-live="polite">Start by stopping the pump.</div>
+      <div id="feedback" class="feedback" aria-live="polite">Начните с останова насоса.</div>
       <div id="diagnostics" class="diagnostics" hidden>
         <div class="section-title"><h3>Диагностика</h3><span id="diagnostic-progress">0 / 3 required checks</span></div>
         <p class="diagnostic-note">All observations in this case are simulator-generated. They are not actual WNC measurements or OEM acceptance criteria. Select a hypothesis and action; feedback then explains the evidence and decision.</p>
         <div class="assumption-box"><strong>Scenario configuration assumption</strong><p id="case-assumptions"></p></div>
         <div id="diagnostic-checks" class="diagnostic-checks"></div>
-        <div class="section-title"><h3>Root-cause assessment</h3></div>
+        <div class="section-title"><h3>Определение первопричины</h3></div>
         <div id="diagnostic-hypotheses" class="diagnostic-options"></div>
         <div id="diagnostic-actions-section" hidden>
-          <div class="section-title"><h3>Corrective-action decision</h3></div>
+          <div class="section-title"><h3>Выбор корректирующего действия</h3></div>
           <div id="diagnostic-actions" class="diagnostic-options"></div>
         </div>
         <div id="diagnostic-feedback" class="feedback" aria-live="polite"></div>
-        <div class="section-title"><h3>Diagnostic event log</h3></div>
+        <div class="section-title"><h3>Журнал диагностики</h3></div>
         <div id="diagnostic-log" class="event-log">No diagnostic actions recorded.</div>
         <section id="assessment-scorecard" class="scorecard" hidden aria-live="polite"></section>
       </div>
       <div class="action-row"><button id="reset-btn" class="secondary">Сбросить сценарий</button></div>
       <div class="section-title"><h3>Журнал действий</h3></div>
-      <div id="event-log" class="event-log">No actions recorded.</div>
+      <div id="event-log" class="event-log">Действий пока нет.</div>
     </aside>
   </main>
   <div id="task-dialog" class="task-dialog" hidden><div class="task-dialog-card"><div class="eyebrow">ВЗАИМОДЕЙСТВИЕ С ОБОРУДОВАНИЕМ</div><h2 id="task-dialog-title">Готовы принять задание?</h2><p id="task-dialog-description">Подтвердите начало учебного задания.</p><div id="task-choice-list" class="task-choice-list"></div><div class="task-dialog-actions"><button id="task-accept" class="primary">Да, принять задание</button><button id="task-decline" class="secondary">Позже</button></div><div id="task-dialog-feedback" class="feedback" aria-live="polite"></div></div></div><footer><span>Конфигурация: WNC-REP-001 · Представительная учебная модель</span><span>Точные OEM-параметры не заданы</span></footer>
@@ -122,7 +122,7 @@ function renderComponent(): void {
 
 function renderConditionReport(): void {
   conditionReportHost.innerHTML = `
-    <div class="eyebrow case-id">PRE-SHUTDOWN CONDITION REPORT · ${activeCase.id}</div>
+    <div class="eyebrow case-id">ОТЧЁТ О СОСТОЯНИИ ДО ОСТАНОВА · ${activeCase.id}</div>
     <strong>${activeCase.title}</strong>
     ${activeCase.conditionReport.map(item => `<p>${item}</p>`).join("")}
   `;
@@ -143,7 +143,7 @@ function renderDiagnostics(): void {
         <small>Tool: ${check.tool}${check.required ? " · Required" : " · Additional"}</small>
         <p>${check.instruction}</p>
         ${done ? `<p class="observation">Observation: ${check.observation}</p>` : ""}
-        <button class="task-action" data-check="${check.id}" ${done ? "disabled" : ""}>${done ? "Recorded" : "Perform check"}</button>
+        <button class="task-action" data-check="${check.id}" ${done ? "disabled" : ""}>${done ? "Recorded" : "Выполнить проверку"}</button>
       </div>`;
   }).join("");
 
@@ -151,7 +151,7 @@ function renderDiagnostics(): void {
     <div class="diagnostic-option">
       <strong>${hypothesis.title}</strong>
       
-      <button class="task-action" data-hypothesis="${hypothesis.id}" ${!diagnosticEngine.isDiagnosisReady || diagnosticEngine.isDiagnosisConfirmed ? "disabled" : ""}>Select hypothesis</button>
+      <button class="task-action" data-hypothesis="${hypothesis.id}" ${!diagnosticEngine.isDiagnosisReady || diagnosticEngine.isDiagnosisConfirmed ? "disabled" : ""}>Выбрать гипотезу</button>
     </div>`).join("");
 
   diagnosticActionsSection.hidden = !diagnosticEngine.isDiagnosisConfirmed;
@@ -159,7 +159,7 @@ function renderDiagnostics(): void {
     <div class="diagnostic-option">
       <strong>${action.title}</strong>
       
-      <button class="task-action" data-action-choice="${action.id}" ${diagnosticEngine.completed ? "disabled" : ""}>Select action</button>
+      <button class="task-action" data-action-choice="${action.id}" ${diagnosticEngine.completed ? "disabled" : ""}>Выбрать действие</button>
     </div>`).join("");
 
   diagnosticFeedbackHost.textContent = diagnosticFeedback;
