@@ -451,9 +451,13 @@ export class PumpViewer {
     // against a solid wall or float in front of it.
     const wallZ = -10.75;
     this.box(this.detailScene, [5.0, 6.2, 0.24], [-4.5, 3.1, wallZ], wall, false);
-    this.box(this.detailScene, [5.0, 6.2, 0.24], [4.5, 3.1, wallZ], wall, false);
-    this.box(this.detailScene, [4.0, 1.0, 0.24], [0, 5.7, wallZ], wall, false);
-    this.box(this.detailScene, [4.0, 1.0, 0.24], [0, 0.5, wallZ], wall, false);
+    this.box(this.detailScene, [2.0, 6.2, 0.24], [6.0, 3.1, wallZ], wall, false);
+    // Central process-pipe penetration zone.
+    this.box(this.detailScene, [5.0, 1.0, 0.24], [0, 5.7, wallZ], wall, false);
+    this.box(this.detailScene, [5.0, 1.0, 0.24], [0, 0.5, wallZ], wall, false);
+    // Separate cable-tray penetration zone on the motor side.
+    this.box(this.detailScene, [2.5, 1.0, 0.24], [3.75, 5.7, wallZ], wall, false);
+    this.box(this.detailScene, [2.5, 1.0, 0.24], [3.75, 0.5, wallZ], wall, false);
 
     for (const [x, y, radius] of [
       [-1.55, suctionY, 0.42],
