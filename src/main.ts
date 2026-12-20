@@ -291,7 +291,7 @@ document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener
   document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;
   document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";
   document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";
-});\ndocument.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener("click", () => {\n  viewer.returnToPumpHouseView();\n  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;\n  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";\n  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";\n});
+});
 
 document.querySelector<HTMLButtonElement>("#fullscreen-btn")!.addEventListener("click", async () => {
   if (!document.fullscreenElement) await viewerHost.requestFullscreen();
