@@ -406,7 +406,7 @@ export class PumpViewer {
     if (this.detailTrainModel) this.detailScene.remove(this.detailTrainModel);
     this.detailTrainModel = this.firstTrainModel.clone(true);
     this.detailTrainModel.position.set(0,0,0);
-    this.detailTrainModel.scale.setScalar(0.78);
+    this.detailTrainModel.scale.setScalar(1.0);
     this.detailScene.add(this.detailTrainModel);
   }
 
