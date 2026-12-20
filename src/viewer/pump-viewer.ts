@@ -125,7 +125,8 @@ export class PumpViewer {
 
   private buildPumpHouse(): THREE.Group {
     const environment = new THREE.Group();
-    // Local fallback remains available if the external CC0 hall asset cannot load.\n    // Reference-led pump house: long rectangular bay, clear left access aisle,
+    // Local fallback remains available if the external CC0 hall asset cannot load.
+    // Reference-led pump house: long rectangular bay, clear left access aisle,
     // three parallel pump plinths, white industrial cladding and overhead steelwork.
     const floor = this.standard("#aeb2b2", 0.08, 0.88);
     const wall = this.standard("#d8dcda", 0.12, 0.82);
@@ -392,7 +393,20 @@ export class PumpViewer {
     this.componentGroups.set(id, group);
   }
 
-  private buildTaskMarker(): void {\n    const marker = new THREE.Group();\n    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.055, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffc857 }));\n    ring.rotation.x = Math.PI / 2;\n    marker.add(ring);\n    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), new THREE.MeshBasicMaterial({ color: 0xffc857, transparent: true, opacity: 0.65 }));\n    beam.position.y = 1.0; marker.add(beam);\n    marker.position.set(this.taskTarget.x, 0.06, this.taskTarget.z);\n    this.taskMarker = marker; this.scene.add(marker);\n  }\n\n  setTaskTarget(label: string): void { this.taskTargetLabel = label; if (this.taskMarker) this.taskMarker.visible = true; }\n\n  private buildMentor(): THREE.Group {
+  private buildTaskMarker(): void {
+    const marker = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.055, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffc857 }));
+    ring.rotation.x = Math.PI / 2;
+    marker.add(ring);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), new THREE.MeshBasicMaterial({ color: 0xffc857, transparent: true, opacity: 0.65 }));
+    beam.position.y = 1.0; marker.add(beam);
+    marker.position.set(this.taskTarget.x, 0.06, this.taskTarget.z);
+    this.taskMarker = marker; this.scene.add(marker);
+  }
+
+  setTaskTarget(label: string): void { this.taskTargetLabel = label; if (this.taskMarker) this.taskMarker.visible = true; }
+
+  private buildMentor(): THREE.Group {
     const mentor = new THREE.Group();
     mentor.name = "Mentor technician";
     const orange = this.standard("#d96a20", 0.04, 0.78);
@@ -668,7 +682,17 @@ export class PumpViewer {
     }
   }
 
-  dispose(): void {\n    window.removeEventListener("keydown", this.handleKeyDown);\n    window.removeEventListener("keyup", this.handleKeyUp);\n    window.removeEventListener("blur", this.clearKeys);\n    window.removeEventListener("resize", this.resize);\n    document.removeEventListener("mousemove", this.handleMouseMove);\n    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);\n    this.renderer.dispose();\n  }\n\n  private resize = (): void => {
+  dispose(): void {
+    window.removeEventListener("keydown", this.handleKeyDown);
+    window.removeEventListener("keyup", this.handleKeyUp);
+    window.removeEventListener("blur", this.clearKeys);
+    window.removeEventListener("resize", this.resize);
+    document.removeEventListener("mousemove", this.handleMouseMove);
+    document.removeEventListener("pointerlockchange", this.handlePointerLockChange);
+    this.renderer.dispose();
+  }
+
+  private resize = (): void => {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.camera.aspect = width / height;
