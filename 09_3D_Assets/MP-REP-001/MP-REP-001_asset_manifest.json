@@ -1,0 +1,26 @@
+{
+  "asset_id": "MP-REP-001",
+  "revision": "0.1",
+  "asset_type": "horizontal_multistage_centrifugal_ring_section_pump_cutaway",
+  "reference": "User-provided labelled cutaway image",
+  "fidelity": "representative_visual_reconstruction",
+  "units": "m",
+  "coordinate_system": {"X": "shaft_axis", "Y": "vertical", "Z": "transverse"},
+  "included": [
+    "lower cutaway casing", "suction casing", "discharge casing", "five representative impeller stages",
+    "diffuser rings and return vanes", "main shaft", "shaft sleeves", "shaft collars",
+    "bearing brackets and covers", "packing gland representation", "stay/tie bolts",
+    "pump feet", "common baseplate", "grout", "concrete foundation", "anchor bolts"
+  ],
+  "assumptions": [
+    "all dimensions", "five-stage count", "nozzle positions and orientations", "bearing geometry",
+    "packing/seal configuration", "casing split and internal geometry", "materials", "foundation and anchors"
+  ],
+  "not_validated": [
+    "OEM dimensions", "hydraulic design", "mechanical clearances", "rotordynamics", "pressure containment",
+    "bearing/seal selection", "structural design", "foundation loads", "installation tolerances"
+  ],
+  "restrictions": ["visualization only", "not suitable for construction or maintenance execution"],
+  "generated_mesh_count": 172,
+  "glb_reload_validation": "PASS"
+}
