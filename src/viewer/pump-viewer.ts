@@ -6,6 +6,11 @@ import type { ComponentId } from "../core/domain";
 
 export class PumpViewer {
   private readonly scene = new THREE.Scene();
+  private readonly detailScene = new THREE.Scene();
+  private activeScene: THREE.Scene;
+  private firstTrainModel: THREE.Group | null = null;
+  private detailViewActive = false;
+  private savedPlayerPose: { position: THREE.Vector3; yaw: number; pitch: number } | null = null;
   private readonly camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   private readonly renderer: THREE.WebGLRenderer;
   private readonly componentGroups = new Map<ComponentId, THREE.Group>();
@@ -244,6 +249,7 @@ export class PumpViewer {
       train.position.set(x, 0, 14.25 - index * 9.5);
       train.scale.setScalar(0.78);
       equipmentRoot.add(train);
+      if (index === 0) this.firstTrainModel = train;
 
       this.box(train, [3.35, 0.24, 8.0], [0, 0.25, 0], darkSteel);
       this.box(train, [3.65, 0.55, 8.35], [0, -0.02, 0], concrete);
