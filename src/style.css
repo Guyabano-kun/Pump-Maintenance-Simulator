@@ -52,3 +52,6 @@
 .task-dialog-feedback:empty{display:none}
 .task-dialog-feedback{margin-top:12px}
 @media(max-width:520px){.viewport-controls{gap:5px}.viewport-controls button{padding:7px;font-size:9px}.task-dialog-card{padding:16px}}
+
+.viewer:fullscreen .panel-heading{position:absolute;z-index:4;top:0;left:0;right:0;background:rgba(12,22,29,.88)}
+.viewer:fullscreen .view-hint{display:none}
