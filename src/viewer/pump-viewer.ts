@@ -377,6 +377,7 @@ export class PumpViewer {
     }
 
     this.scene.add(equipmentRoot);
+    this.buildDetailedEquipmentScene();
   }
 
 
