@@ -26,10 +26,9 @@ async function approachPumpAndAccept(page: import("@playwright/test").Page): Pro
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight", code: "ArrowRight", bubbles: true })));
 
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", code: "ArrowUp", bubbles: true })));
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1700);
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowUp", code: "ArrowUp", bubbles: true })));
 
-  console.log("Player position after approach:", await page.locator("#viewer").evaluate(el => ({ x: el.getAttribute("data-player-x"), z: el.getAttribute("data-player-z"), keys: el.getAttribute("data-player-keys") })));
   await expect(page.locator("#task-dialog")).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "Да, принять задание" }).click();
   await expect(page.locator("#task-choice-list [data-choice='STOP_PUMP']")).toBeVisible();
