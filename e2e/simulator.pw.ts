@@ -20,14 +20,13 @@ async function approachPumpAndAccept(page: import("@playwright/test").Page): Pro
   const canvas = page.locator("#viewer canvas");
   await expect(canvas).toBeVisible();
 
-  await page.locator("body").click({ position: { x: 4, y: 4 } });
-  await page.keyboard.down("ArrowRight");
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowRight", bubbles: true })));
   await page.waitForTimeout(3600);
-  await page.keyboard.up("ArrowRight");
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowRight", bubbles: true })));
 
-  await page.keyboard.down("ArrowUp");
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true })));
   await page.waitForTimeout(900);
-  await page.keyboard.up("ArrowUp");
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp", bubbles: true })));
 
   await expect(page.locator("#task-dialog")).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "Да, принять задание" }).click();
