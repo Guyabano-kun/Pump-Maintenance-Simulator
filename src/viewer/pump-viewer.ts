@@ -33,7 +33,6 @@ export class PumpViewer {
   private taskTargetLabel = "Насосный агрегат";
   private inTaskZone = false;
   private readonly onTaskApproach: (near: boolean, label: string) => void;
-  private readonly fullscreenElement: HTMLElement;
   private readonly hallBounds = { minX: -10.65, maxX: 10.65, minZ: -20.65, maxZ: 20.65 };
   private fallbackHall: THREE.Group | null = null;
   private fallbackMentor: THREE.Group | null = null;
