@@ -30,3 +30,25 @@
 .view-hint{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);padding:7px 11px;background:rgba(14,25,31,.72);border:1px solid rgba(225,235,239,.25);border-radius:4px;color:#e7eef0;font-size:10px;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
 @media(max-width:900px){.viewer{height:580px;min-height:480px}}
 @media(max-width:520px){.viewer{height:470px;min-height:420px}.view-hint{font-size:8px;bottom:8px}}
+
+/* Русифицированное управление и диалог выполнения задания */
+.viewport-controls{display:flex;gap:8px;align-items:center}
+.viewer:fullscreen{width:100vw;height:100vh;min-height:100vh}
+.viewer:fullscreen canvas{width:100%;height:100%}
+.approach-hint{margin:0 16px 10px;padding:10px 12px;border:1px solid #b98a35;background:#3a301e;color:#f1d59a;border-radius:5px;font-size:12px}
+.task-dialog[hidden],.approach-hint[hidden]{display:none}
+.task-dialog{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(3,9,13,.78)}
+.task-dialog-card{width:min(560px,100%);max-height:min(85vh,760px);overflow:auto;padding:22px;background:#111c25;border:1px solid #587384;border-radius:9px;box-shadow:0 18px 70px #0009}
+.task-dialog-card h2{font-size:20px;margin:8px 0}
+.task-dialog-card>p{font-size:12px;line-height:1.5;color:#a9bac4}
+.task-dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.primary{background:#286044;color:#e7f5ec;border:1px solid #5b9b78;border-radius:5px;padding:9px 13px;font-size:11px}
+.task-choice-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.task-choice{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:11px;background:#192a35;border:1px solid #3c596a;border-radius:5px;color:#e5edf1;text-align:left}
+.task-choice:hover{border-color:#8db5ca;background:#203845}
+.task-choice strong{font-size:12px}
+.task-choice small{font-size:10px;line-height:1.45;color:#9eb1bc}
+.task-state{font-size:9px;color:#9cb0bb}
+.task-dialog-feedback:empty{display:none}
+.task-dialog-feedback{margin-top:12px}
+@media(max-width:520px){.viewport-controls{gap:5px}.viewport-controls button{padding:7px;font-size:9px}.task-dialog-card{padding:16px}}
