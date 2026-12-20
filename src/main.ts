@@ -319,6 +319,9 @@ function renderTaskChoices(): void {
   if (!expected) {
     taskChoiceList.innerHTML = "<div class='feedback success'>Последовательность подготовки и внешнего осмотра завершена.</div>";
     taskDialogFeedback.textContent = "Задание выполнено.";
+    taskDialog.hidden = true;
+    feedback.textContent = "Подготовка и внешний осмотр завершены. Теперь доступна диагностика.";
+    feedback.className = "feedback success";
     return;
   }
   const distractors = ISOLATION_TASKS.filter((_, i) => i !== index && Math.abs(i-index) > 1).slice(0, 2);
