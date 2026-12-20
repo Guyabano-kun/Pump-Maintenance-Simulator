@@ -248,6 +248,10 @@ function perform(action: MaintenanceAction): void {
 function resetScenario(): void {
   engine.reset();
   taskAccepted = false;
+  viewer.returnToPumpHouseView();
+  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;
+  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";
+  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";
   taskDialog.hidden = true;
   approachHint.hidden = !playerNearTarget;
   diagnosticEngine.reset();
@@ -281,7 +285,13 @@ document.querySelector<HTMLButtonElement>("#explode-btn")!.addEventListener("cli
   viewer.setExploded(active);
 });
 
-document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);\ndocument.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener("click", () => {\n  viewer.returnToPumpHouseView();\n  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;\n  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";\n  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";\n});
+document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);
+document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener("click", () => {
+  viewer.returnToPumpHouseView();
+  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;
+  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";
+  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";
+});\ndocument.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener("click", () => {\n  viewer.returnToPumpHouseView();\n  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;\n  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";\n  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";\n});
 
 document.querySelector<HTMLButtonElement>("#fullscreen-btn")!.addEventListener("click", async () => {
   if (!document.fullscreenElement) await viewerHost.requestFullscreen();
@@ -294,6 +304,10 @@ document.addEventListener("fullscreenchange", () => {
 document.querySelector<HTMLButtonElement>("#task-accept")!.addEventListener("click", () => {
   taskAccepted = true;
   approachHint.hidden = true;
+  viewer.enterDetailedEquipmentView();
+  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = false;
+  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Детальная модель насосного агрегата · BB5";
+  document.querySelector<HTMLElement>(".model-tag")!.textContent = "ДЕТАЛЬНЫЙ ВИД · НАСОС, ЭД, ФУНДАМЕНТ, КОЛЛЕКТОРЫ И КАБЕЛЬНАЯ ТРАССА";
   taskDialogTitle.textContent = "Выберите следующее действие";
   taskDialogDescription.textContent = "Работы выполняются строго последовательно. Для каждого выбора показано инженерное обоснование.";
   renderTaskChoices();
