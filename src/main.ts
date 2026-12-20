@@ -323,10 +323,10 @@ function renderTaskChoices(): void {
   }
   const distractors = ISOLATION_TASKS.filter((item, i) => i !== index && Math.abs(i-index) > 1).slice(0, 2);
   const choices = [expected, ...distractors].sort((a,b) => a.id.localeCompare(b.id));
-  taskChoiceList.innerHTML = choices.map(item => `
-    <button class="task-choice" data-choice="${item.action}">
-      <strong>${item.title}</strong>
-      <small>${item.instruction}</small>
+  taskChoiceList.innerHTML = choices.map(choice => `
+    <button class="task-choice" data-choice="${choice.action}">
+      <strong>${choice.title}</strong>
+      <small>${choice.instruction}</small>
     </button>`).join("");
   taskChoiceList.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach(button => {
     button.addEventListener("click", () => {
