@@ -321,7 +321,7 @@ function renderTaskChoices(): void {
     taskDialogFeedback.textContent = "Задание выполнено.";
     return;
   }
-  const distractors = ISOLATION_TASKS.filter((item, i) => i !== index && Math.abs(i-index) > 1).slice(0, 2);
+  const distractors = ISOLATION_TASKS.filter((_, i) => i !== index && Math.abs(i-index) > 1).slice(0, 2);
   const choices = [expected, ...distractors].sort((a,b) => a.id.localeCompare(b.id));
   taskChoiceList.innerHTML = choices.map(choice => `
     <button class="task-choice" data-choice="${choice.action}">
