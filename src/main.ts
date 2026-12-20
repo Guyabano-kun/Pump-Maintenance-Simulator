@@ -21,19 +21,19 @@ let diagnosticFeedbackClass = "feedback";
 
 app.innerHTML = `
   <header class="topbar">
-    <div><div class="eyebrow">INDUSTRIAL MAINTENANCE TRAINING</div><h1>WNC Pump Simulator</h1></div>
-    <div class="status-pill"><span class="status-dot"></span><span id="state-label">OPERATING</span></div>
+    <div><div class="eyebrow">ТРЕНАЖЁР ПРОМЫШЛЕННОГО ОБОРУДОВАНИЯ</div><h1>Симулятор обслуживания насосов</h1></div>
+    <div class="status-pill"><span class="status-dot"></span><span id="state-label">РАБОТА</span></div>
   </header>
   <main class="layout">
     <section class="viewport-panel">
-      <div class="panel-heading"><div><span class="eyebrow">PUMP HOUSE · 4 IDENTICAL TRAINS</span><h2>Industrial pump house · Technician control</h2></div><button id="explode-btn" class="secondary">Exploded view</button></div>
-      <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">CLICK TO ENTER · MOUSE LOOK · WASD / ARROWS MOVE · HOLD SHIFT TO RUN</div></div>
-      <div class="viewer-foot"><span>Click view to capture mouse · Mouse — look around · WASD / arrows — walk · HOLD SHIFT — run · ESC — release mouse</span><span class="model-tag">REFERENCE-BASED INDUSTRIAL PUMP HALL · FIRST PERSON</span></div>
-      <div class="component-card" id="component-card"><strong>Select a component</strong><p>Component information will appear here.</p></div>
+      <div class="panel-heading"><div><span class="eyebrow">НАСОСНАЯ · УЧЕБНЫЙ ОБЪЕКТ</span><h2>Насосная станция · Управление от первого лица</h2></div><div class="viewport-controls"><button id="fullscreen-btn" class="secondary">Полный экран</button><button id="explode-btn" class="secondary">Разобрать агрегат</button></div></div>
+      <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">КЛИК — ЗАХВАТ МЫШИ · WASD / ФЦЫВ — ХОДЬБА · Q/E / Й/У — ПОВОРОТ · SHIFT — БЕГ</div></div>
+      <div class="viewer-foot"><span>Клик по сцене — захват мыши · WASD / ФЦЫВ — движение · Q/E / Й/У — поворот камеры · Shift — бег · Esc — освободить мышь</span><span class="model-tag">УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА</span></div>
+      <div id="approach-hint" class="approach-hint" hidden>Вы рядом с целевым агрегатом. Подойдите к маркеру и примите задание.</div><div class="component-card" id="component-card"><strong>Выберите компонент</strong><p>Здесь появится информация о компоненте.</p></div>
     </section>
     <aside class="work-panel">
-      <div class="scenario-head"><span class="eyebrow">ACTIVE TRAINING SCENARIO · ${FIRST_ISOLATION_SCENARIO.id}</span><h2>${FIRST_ISOLATION_SCENARIO.title}</h2><p>${FIRST_ISOLATION_SCENARIO.objective}</p></div>
-      <div class="safety-banner"><strong>Safety boundary</strong><p>This is a learning simulator, not an approved site procedure. Always follow the applicable site isolation and work-control procedures.</p></div>
+      <div class="scenario-head"><span class="eyebrow">УЧЕБНОЕ ЗАДАНИЕ · ${FIRST_ISOLATION_SCENARIO.id}</span><h2>${FIRST_ISOLATION_SCENARIO.title}</h2><p>${FIRST_ISOLATION_SCENARIO.objective}</p></div>
+      <div class="safety-banner"><strong>Границы безопасности</strong><p>Это учебный тренажёр, а не утверждённая рабочая инструкция. На реальном объекте применяются процедуры изоляции, наряд-допуск и требования площадки.</p></div>
       <div class="condition-report">
         <div class="eyebrow">TECHNICIAN CASE SELECTION</div>
         <select id="case-select" class="case-selector">
@@ -41,11 +41,11 @@ app.innerHTML = `
         </select>
         <div id="condition-report-content"></div>
       </div>
-      <div class="section-title"><h3>Maintenance sequence</h3><span id="progress">0 / ${ISOLATION_TASKS.length}</span></div>
+      <div class="section-title"><h3>Последовательность работ</h3><span id="progress">0 / ${ISOLATION_TASKS.length}</span></div>
       <div id="tasks" class="task-list"></div>
       <div id="feedback" class="feedback" aria-live="polite">Start by stopping the pump.</div>
       <div id="diagnostics" class="diagnostics" hidden>
-        <div class="section-title"><h3>Technician diagnosis</h3><span id="diagnostic-progress">0 / 3 required checks</span></div>
+        <div class="section-title"><h3>Диагностика</h3><span id="diagnostic-progress">0 / 3 required checks</span></div>
         <p class="diagnostic-note">All observations in this case are simulator-generated. They are not actual WNC measurements or OEM acceptance criteria. Select a hypothesis and action; feedback then explains the evidence and decision.</p>
         <div class="assumption-box"><strong>Scenario configuration assumption</strong><p id="case-assumptions"></p></div>
         <div id="diagnostic-checks" class="diagnostic-checks"></div>
@@ -60,12 +60,12 @@ app.innerHTML = `
         <div id="diagnostic-log" class="event-log">No diagnostic actions recorded.</div>
         <section id="assessment-scorecard" class="scorecard" hidden aria-live="polite"></section>
       </div>
-      <div class="action-row"><button id="reset-btn" class="secondary">Reset scenario</button></div>
-      <div class="section-title"><h3>Event log</h3></div>
+      <div class="action-row"><button id="reset-btn" class="secondary">Сбросить сценарий</button></div>
+      <div class="section-title"><h3>Журнал действий</h3></div>
       <div id="event-log" class="event-log">No actions recorded.</div>
     </aside>
   </main>
-  <footer><span>Configuration: WNC-REP-001 · Family-level representative model</span><span>Expert mode: blocked pending unit-specific OEM data</span></footer>
+  <div id="task-dialog" class="task-dialog" hidden><div class="task-dialog-card"><div class="eyebrow">ВЗАИМОДЕЙСТВИЕ С ОБОРУДОВАНИЕМ</div><h2 id="task-dialog-title">Готовы принять задание?</h2><p id="task-dialog-description">Подтвердите начало учебного задания.</p><div id="task-choice-list" class="task-choice-list"></div><div class="task-dialog-actions"><button id="task-accept" class="primary">Да, принять задание</button><button id="task-decline" class="secondary">Позже</button></div><div id="task-dialog-feedback" class="feedback" aria-live="polite"></div></div></div><footer><span>Конфигурация: WNC-REP-001 · Представительная учебная модель</span><span>Точные OEM-параметры не заданы</span></footer>
 `;
 
 const viewerHost = document.querySelector<HTMLElement>("#viewer")!;
@@ -207,7 +207,7 @@ function render(): void {
   tasksHost.innerHTML = ISOLATION_TASKS.map((task, index) => {
     const done = completed > index;
     const active = completed === index;
-    return `<div class="task ${done ? "done" : ""} ${active ? "active" : ""}"><div class="task-index">${done ? "✓" : String(index + 1).padStart(2, "0")}</div><div class="task-copy"><strong>${task.title}</strong><p>${task.instruction}</p></div><button class="task-action" data-action="${task.action}" ${active ? "" : "disabled"}>${done ? "Done" : "Perform"}</button></div>`;
+    return `<div class="task ${done ? "done" : ""} ${active ? "active" : ""}"><div class="task-index">${done ? "✓" : String(index + 1).padStart(2, "0")}</div><div class="task-copy"><strong>${task.title}</strong><p>${task.instruction}</p></div><span class="task-state">${done ? "Выполнено" : active ? "Ожидает выполнения" : "Заблокировано"}</span></div>`;
   }).join("");
   eventLog.innerHTML = engine.history.length
     ? engine.history.map(event => `<div class="event"><span>${event.id}</span><strong>${event.action.replaceAll("_", " ")}</strong><small>${event.from} → ${event.to}</small></div>`).join("")
@@ -228,7 +228,7 @@ function perform(action: MaintenanceAction): void {
 }
 
 function resetScenario(): void {
-  engine.reset();
+  engine.reset();\n  taskAccepted = false;\n  taskDialog.hidden = true;\n  approachHint.hidden = !playerNearTarget;
   diagnosticEngine.reset();
   diagnosticFeedback = "Complete the isolation and external-inspection sequence to unlock Technician diagnostics.";
   diagnosticFeedbackClass = "feedback";
@@ -261,6 +261,59 @@ document.querySelector<HTMLButtonElement>("#explode-btn")!.addEventListener("cli
 });
 
 document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);
+
+document.querySelector<HTMLButtonElement>("#fullscreen-btn")!.addEventListener("click", async () => {
+  if (!document.fullscreenElement) await viewerHost.requestFullscreen();
+  else await document.exitFullscreen();
+});
+document.addEventListener("fullscreenchange", () => {
+  const button = document.querySelector<HTMLButtonElement>("#fullscreen-btn")!;
+  button.textContent = document.fullscreenElement ? "Выйти из полного экрана" : "Полный экран";
+});
+document.querySelector<HTMLButtonElement>("#task-accept")!.addEventListener("click", () => {
+  taskAccepted = true;
+  approachHint.hidden = true;
+  taskDialogTitle.textContent = "Выберите следующее действие";
+  taskDialogDescription.textContent = "Работы выполняются строго последовательно. Для каждого выбора показано инженерное обоснование.";
+  renderTaskChoices();
+});
+document.querySelector<HTMLButtonElement>("#task-decline")!.addEventListener("click", () => { taskDialog.hidden = true; });
+function renderTaskChoices(): void {
+  const index = engine.history.length;
+  const expected = ISOLATION_TASKS[index];
+  if (!expected) {
+    taskChoiceList.innerHTML = "<div class='feedback success'>Последовательность подготовки и внешнего осмотра завершена.</div>";
+    taskDialogFeedback.textContent = "Задание выполнено.";
+    return;
+  }
+  const distractors = ISOLATION_TASKS.filter((item, i) => i !== index && Math.abs(i-index) > 1).slice(0, 2);
+  const choices = [expected, ...distractors].sort((a,b) => a.id.localeCompare(b.id));
+  taskChoiceList.innerHTML = choices.map(item => `
+    <button class="task-choice" data-choice="${item.action}">
+      <strong>${item.title}</strong>
+      <small>${item.instruction}</small>
+    </button>`).join("");
+  taskChoiceList.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach(button => {
+    button.addEventListener("click", () => {
+      const chosen = ISOLATION_TASKS.find(item => item.action === button.dataset.choice)!;
+      const correct = chosen.action === expected.action;
+      if (correct) {
+        perform(chosen.action);
+        taskDialogFeedback.className = "feedback success";
+        taskDialogFeedback.textContent = `Верно. ${chosen.title}: ${chosen.instruction} Это действие открывает следующий этап последовательности.`;
+        renderTaskChoices();
+      } else {
+        taskDialogFeedback.className = "feedback error";
+        const position = ISOLATION_TASKS.findIndex(item => item.action === chosen.action);
+        const reason = position > index
+          ? "Это действие преждевременно: обязательные предыдущие барьеры безопасности ещё не закрыты."
+          : "Этот этап уже пройден. Повторное выполнение нарушает логику последовательности.";
+        taskDialogFeedback.textContent = `Неверный выбор. ${reason} Сначала выполните: «${expected.title}». ${expected.instruction}`;
+      }
+    });
+  });
+}
+
 
 renderConditionReport();
 render();
