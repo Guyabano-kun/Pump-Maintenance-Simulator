@@ -26,7 +26,7 @@ app.innerHTML = `
   </header>
   <main class="layout">
     <section class="viewport-panel">
-      <div class="panel-heading"><div><span class="eyebrow">НАСОСНАЯ · УЧЕБНЫЙ ОБЪЕКТ</span><h2>Насосная станция · Управление от первого лица</h2></div><div class="viewport-controls"><button id="fullscreen-btn" class="secondary">Полный экран</button><button id="explode-btn" class="secondary">Разобрать агрегат</button></div></div>
+      <div class="panel-heading"><div><span class="eyebrow">НАСОСНАЯ · УЧЕБНЫЙ ОБЪЕКТ</span><h2>Насосная станция · Управление от первого лица</h2></div><div class="viewport-controls"><button id="back-to-hall-btn" class="secondary" hidden>Вернуться в насосную</button><button id="fullscreen-btn" class="secondary">Полный экран</button><button id="explode-btn" class="secondary">Разобрать агрегат</button></div></div>
       <div id="viewer" class="viewer"><div class="aim-reticle" aria-hidden="true"></div><div class="view-hint">КЛИК — ЗАХВАТ МЫШИ · WASD / ФЦЫВ — ХОДЬБА · Q/E / Й/У — ПОВОРОТ · SHIFT — БЕГ</div></div>
       <div class="viewer-foot"><span>Клик по сцене — захват мыши · WASD / ФЦЫВ — движение · Q/E / Й/У — поворот камеры · Shift — бег · Esc — освободить мышь</span><span class="model-tag">УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА</span></div>
       <div id="approach-hint" class="approach-hint" hidden>Вы рядом с целевым агрегатом. Подойдите к маркеру и примите задание.</div><div class="component-card" id="component-card"><strong>Выберите компонент</strong><p>Здесь появится информация о компоненте.</p></div>
@@ -281,7 +281,7 @@ document.querySelector<HTMLButtonElement>("#explode-btn")!.addEventListener("cli
   viewer.setExploded(active);
 });
 
-document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);
+document.querySelector<HTMLButtonElement>("#reset-btn")!.addEventListener("click", resetScenario);\ndocument.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.addEventListener("click", () => {\n  viewer.returnToPumpHouseView();\n  document.querySelector<HTMLButtonElement>("#back-to-hall-btn")!.hidden = true;\n  document.querySelector<HTMLElement>(".panel-heading h2")!.textContent = "Насосная станция · Управление от первого лица";\n  document.querySelector<HTMLElement>(".model-tag")!.textContent = "УЧЕБНАЯ МОДЕЛЬ · ВИД ОТ ПЕРВОГО ЛИЦА";\n});
 
 document.querySelector<HTMLButtonElement>("#fullscreen-btn")!.addEventListener("click", async () => {
   if (!document.fullscreenElement) await viewerHost.requestFullscreen();
